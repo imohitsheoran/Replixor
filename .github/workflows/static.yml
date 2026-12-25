@@ -1,4 +1,6 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Deploy static content to GitHub Pages. This repository uses SHA-256 Git
+# object IDs; download the source archive instead of using actions/checkout,
+# whose current initialization path expects SHA-1 repositories.
 name: Deploy static content to Pages
 
 on:
@@ -19,11 +21,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main branch
-        uses: actions/checkout@v4
-        with:
-          ref: refs/heads/main
-          fetch-depth: 1
+      - name: Download main branch source
+        run: |
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/imohitsheoran/Replixor/tar.gz/refs/heads/main \
+            --output source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1
       - name: Build and run local crash-claim tests
         run: bash ./test.sh
 
@@ -34,11 +37,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main branch
-        uses: actions/checkout@v4
-        with:
-          ref: refs/heads/main
-          fetch-depth: 1
+      - name: Download main branch source
+        run: |
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/imohitsheoran/Replixor/tar.gz/refs/heads/main \
+            --output source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
