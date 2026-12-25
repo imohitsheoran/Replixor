@@ -16,4 +16,23 @@ grep -q '"verdict":"VERIFIED"' build/crash-report.json
 grep -q '"verdict":"INCONCLUSIVE"' build/safe-report.json
 ./build/rxcheck --binary "$PWD/build/always" --input "$PWD/build/safe.input" --signal SIGSEGV --runs 2 --report build/control-report.json || true
 grep -q '"reason_code":"CRASH_ALSO_OBSERVED_WITH_CONTROL_INPUT"' build/control-report.json
+# Claim-file intake and exact hash binding.
+BH="$(sha256sum build/crash | cut -d' ' -f1)"
+IH="$(sha256sum build/crash.input | cut -d' ' -f1)"
+cat > build/claim.txt <<EOF
+binary=$PWD/build/crash
+input=$PWD/build/crash.input
+binary_sha256=$BH
+input_sha256=$IH
+signal=SIGSEGV
+runs=2
+timeout_ms=3000
+EOF
+./build/rxcheck --claim build/claim.txt --report build/claim-report.json
+grep -q '"verdict":"VERIFIED"' build/claim-report.json
+# A changed hash must be refused before execution.
+sed 's/binary_sha256=./binary_sha256=0/' build/claim.txt > build/bad-hash.txt
+if ./build/rxcheck --claim build/bad-hash.txt --report build/should-not-exist.json; then
+  echo "Expected mismatched hash to be rejected" >&2; exit 1
+fi
 echo "All rxcheck smoke tests passed."
