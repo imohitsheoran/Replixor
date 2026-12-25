@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "replixor-pages-deploy"
   cancel-in-progress: false
 
 jobs:
