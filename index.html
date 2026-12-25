@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#173f35" />
+  <meta name="description" content="REPLIXOR — independent evidence for software investigations." />
+  <title>REPLIXOR — Evidence-led software investigation</title>
+  <style>
+    :root {
+      --forest: #173f35;
+      --forest-deep: #102f29;
+      --forest-soft: #245548;
+      --sage: #dce8d9;
+      --sage-mid: #b9cdb8;
+      --sage-light: #f2f6ef;
+      --pink: #ff4f91;
+      --pink-soft: #ffe1ec;
+      --ink: #18352e;
+      --muted: #6c8178;
+      --white: #fffefa;
+      --line: rgba(23, 63, 53, .12);
+      --shadow: 0 24px 70px rgba(16, 47, 41, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--sage-light);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(242, 246, 239, .88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 850; letter-spacing: .13em; color: var(--forest); }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      color: var(--white); background: var(--forest); border-radius: 11px;
+      font-size: 17px; letter-spacing: 0;
+    }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: #526b61; font-size: 14px; font-weight: 650; }
+    .nav-links a:hover { color: var(--pink); }
+    .nav-cta, .button-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      border: 0; border-radius: 999px; padding: 12px 20px;
+      color: white; background: var(--forest); font-weight: 750; cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .nav-cta:hover, .button-primary:hover { transform: translateY(-2px); background: var(--forest-soft); }
+    .hero { padding: 92px 0 82px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 64px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px;
+      color: var(--forest); background: var(--sage); border: 1px solid var(--sage-mid);
+      border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px rgba(255,79,145,.13); }
+    h1 { margin: 22px 0 20px; max-width: 650px; color: var(--forest-deep); font-size: clamp(42px, 5.5vw, 70px); line-height: 1.04; letter-spacing: -.055em; }
+    h1 span { color: var(--pink); }
+    .hero-copy { max-width: 560px; color: #62776d; font-size: 17px; line-height: 1.8; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
+    .button-primary { padding: 15px 23px; box-shadow: 0 10px 24px rgba(23,63,53,.16); }
+    .button-secondary { padding: 13px 18px; color: var(--forest); font-weight: 750; }
+    .button-secondary:hover { color: var(--pink); }
+    .micro-note { margin-top: 22px; color: #84958c; font-size: 12px; }
+    .visual-wrap { position: relative; min-height: 440px; display: grid; place-items: center; }
+    .orb { position: absolute; width: 360px; height: 360px; border-radius: 50%; background: var(--sage); filter: blur(1px); }
+    .orb:after { content: ""; position: absolute; width: 120px; height: 120px; top: 5px; right: 5px; border-radius: 50%; background: var(--pink-soft); }
+    .console {
+      position: relative; z-index: 1; width: min(100%, 430px); padding: 22px;
+      background: var(--white); border: 1px solid rgba(23,63,53,.1);
+      border-radius: 22px; box-shadow: var(--shadow); transform: rotate(2deg);
+    }
+    .console-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .console-title { color: var(--forest); font-size: 13px; font-weight: 850; letter-spacing: .08em; }
+    .live { display: inline-flex; align-items: center; gap: 6px; color: #387b5d; font-size: 11px; font-weight: 800; }
+    .live:before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #5dbb83; }
+    .run-label { margin: 20px 0 8px; color: #8a9a91; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .run-name { color: var(--forest); font-size: 18px; font-weight: 800; }
+    .progress { height: 7px; margin: 17px 0 20px; overflow: hidden; border-radius: 99px; background: var(--sage); }
+    .progress span { display: block; width: 78%; height: 100%; border-radius: inherit; background: var(--pink); }
+    .checks { display: grid; gap: 11px; }
+    .check { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border-radius: 12px; background: #f5f8f3; font-size: 12px; }
+    .check-label { display: flex; align-items: center; gap: 9px; color: #476258; font-weight: 700; }
+    .check-icon { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--forest); background: var(--sage); font-size: 11px; }
+    .status { color: #387b5d; font-size: 10px; font-weight: 850; letter-spacing: .06em; }
+    .verdict { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 14px; border: 1px solid #f6b5cd; border-radius: 13px; background: var(--pink-soft); }
+    .verdict small { display: block; color: #9b5570; font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+    .verdict strong { color: #71334c; font-size: 15px; }
+    .verdict-badge { padding: 6px 10px; color: white; background: var(--pink); border-radius: 999px; font-size: 10px; font-weight: 850; }
+    .section { padding: 82px 0; }
+    .section-heading { max-width: 650px; margin-bottom: 38px; }
+    .kicker { color: var(--pink); font-size: 11px; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+    h2 { margin: 10px 0 12px; color: var(--forest); font-size: clamp(30px, 4vw, 44px); line-height: 1.13; letter-spacing: -.04em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 16px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feature {
+      min-height: 220px; padding: 26px; background: var(--white);
+      border: 1px solid var(--line); border-radius: 18px; transition: transform .2s, box-shadow .2s;
+    }
+    .feature:hover { transform: translateY(-5px); box-shadow: 0 18px 40px rgba(16,47,41,.08); }
+    .feature-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: var(--forest); background: var(--sage); font-size: 19px; }
+    .feature:nth-child(2) .feature-icon { color: #a52e5b; background: var(--pink-soft); }
+    .feature h3 { margin: 19px 0 8px; color: var(--forest); font-size: 17px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .workflow-section { background: var(--forest); color: white; }
+    .workflow-section h2 { color: white; }
+    .workflow-section .section-heading p { color: #b7c9bf; }
+    .workflow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .step { position: relative; padding: 22px 18px; border: 1px solid rgba(220,232,217,.2); border-radius: 16px; background: rgba(255,255,255,.045); }
+    .step-no { color: var(--pink); font-size: 11px; font-weight: 900; letter-spacing: .12em; }
+    .step h3 { margin: 12px 0 7px; font-size: 15px; }
+    .step p { margin: 0; color: #b7c9bf; font-size: 12px; line-height: 1.7; }
+    .cta-panel { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 36px 40px; border-radius: 22px; background: var(--sage); }
+    .cta-panel h2 { max-width: 600px; margin: 0; font-size: clamp(26px, 3.5vw, 38px); }
+    .cta-panel p { margin: 9px 0 0; color: var(--muted); }
+    footer { padding: 28px 0; color: #8b9a91; font-size: 12px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 24px; }
+    .footer-brand { color: var(--forest); font-weight: 900; letter-spacing: .13em; }
+    @media (max-width: 850px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+      .hero { padding-top: 64px; }
+      .visual-wrap { min-height: 390px; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .workflow { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 32px, 1160px); }
+      .nav { height: 66px; }
+      .nav-links { display: none; }
+      .nav-cta { padding: 10px 14px; font-size: 12px; }
+      .hero { padding: 52px 0 48px; }
+      .hero-copy { font-size: 15px; }
+      .visual-wrap { min-height: 340px; }
+      .orb { width: 280px; height: 280px; }
+      .console { padding: 17px; transform: none; }
+      .section { padding: 60px 0; }
+      .feature-grid, .workflow { grid-template-columns: 1fr; }
+      .cta-panel { align-items: flex-start; flex-direction: column; padding: 27px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *:before, *:after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav">
+      <a class="brand" href="#home" aria-label="REPLIXOR home">
+        <span class="brand-mark">R</span><span>REPLIXOR</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#platform">Platform</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="nav-cta" href="#platform">Explore platform <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="shell hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Evidence-led software investigation</div>
+          <h1>Make every software failure <span>explainable.</span></h1>
+          <p class="hero-copy">REPLIXOR helps engineering teams investigate binary crashes, reproduce failures in controlled environments, and turn runtime observations into evidence that can be independently checked.</p>
+          <div class="hero-actions">
+            <a class="button-primary" href="#workflow">See how it works <span aria-hidden="true">→</span></a>
+            <a class="button-secondary" href="#platform">Discover capabilities</a>
+          </div>
+          <p class="micro-note">Built around reproducibility, traceable evidence, and cautious conclusions.</p>
+        </div>
+
+        <div class="visual-wrap" aria-label="Illustration of an evidence verification report">
+          <div class="orb"></div>
+          <div class="console">
+            <div class="console-head"><span class="console-title">INVESTIGATION / RX-0248</span><span class="live">SESSION ACTIVE</span></div>
+            <div class="run-label">Current investigation</div>
+            <div class="run-name">Linux ELF · Crash triage</div>
+            <div class="progress"><span></span></div>
+            <div class="checks">
+              <div class="check"><span class="check-label"><span class="check-icon">✓</span> Environment captured</span><span class="status">RECORDED</span></div>
+              <div class="check"><span class="check-label"><span class="check-icon">✓</span> Crash reproduced</span><span class="status">CONFIRMED</span></div>
+              <div class="check"><span class="check-label"><span class="check-icon">✓</span> Runtime facts collected</span><span class="status">RECORDED</span></div>
+              <div class="check"><span class="check-label"><span class="check-icon">…</span> Evidence review</span><span class="status" style="color:#b06b84">IN REVIEW</span></div>
+            </div>
+            <div class="verdict">
+              <div><small>VERIFICATION STATE</small><strong>Evidence review pending</strong></div>
+              <span class="verdict-badge">IN REVIEW</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="platform">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="kicker">The platform</div>
+          <h2>From a crash report to a verifiable investigation.</h2>
+          <p>Bring execution context, observed behaviour, and supporting artifacts into one structured investigation workflow.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">⌘</div>
+            <h3>Controlled environments</h3>
+            <p>Run investigations in isolated environments and record the configuration and differences that may affect reproducibility.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">↻</div>
+            <h3>Crash reproduction</h3>
+            <p>Replay a supplied failing input under a recorded execution setup and preserve the resulting runtime observations.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">⌁</div>
+            <h3>Evidence collection</h3>
+            <p>Connect claims to artifacts, provenance, and observations so reviewers can inspect what supports each finding.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">◎</div>
+            <h3>Independent verification</h3>
+            <p>Evaluate whether submitted evidence supports a claim without treating an agent's conclusion as proof by itself.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">⌘</div>
+            <h3>Multi-agent investigation</h3>
+            <p>Coordinate testing and analysis roles while keeping evidence review distinct from the agents producing findings.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">▤</div>
+            <h3>Structured reports</h3>
+            <p>Export investigation results as structured data with clear states, evidence references, and reviewable limitations.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section workflow-section" id="workflow">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="kicker">Investigation workflow</div>
+          <h2>A disciplined path from input to evidence.</h2>
+          <p>Each stage adds context. A verification state should reflect the evidence available—not simply whether an automated run completed.</p>
+        </div>
+        <div class="workflow">
+          <article class="step"><div class="step-no">01 / INPUT</div><h3>Submit the case</h3><p>Provide the binary, failing input, and execution configuration for the investigation.</p></article>
+          <article class="step"><div class="step-no">02 / EXECUTE</div><h3>Reproduce safely</h3><p>Run the case in an isolated environment and capture relevant runtime facts.</p></article>
+          <article class="step"><div class="step-no">03 / ANALYZE</div><h3>Build the evidence</h3><p>Organize observations, artifacts, provenance, and claims into a reviewable record.</p></article>
+          <article class="step"><div class="step-no">04 / VERIFY</div><h3>Review independently</h3><p>Check whether the evidence supports the claim and report uncertainty or missing proof.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="shell">
+        <div class="cta-panel">
+          <div>
+            <div class="kicker">REPLIXOR</div>
+            <h2>Trust the evidence. Not just the conclusion.</h2>
+            <p>Every investigation should make its reasoning inspectable.</p>
+          </div>
+          <a class="button-primary" href="#home">Back to top <span aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <span class="footer-brand">REPLIXOR</span>
+      <span>Evidence-led software investigation · © <span id="year"></span> REPLIXOR</span>
+    </div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
