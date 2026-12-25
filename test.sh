@@ -31,7 +31,7 @@ EOF
 ./build/rxcheck --claim build/claim.txt --report build/claim-report.json
 grep -q '"verdict":"VERIFIED"' build/claim-report.json
 # A changed hash must be refused before execution.
-sed 's/binary_sha256=./binary_sha256=0/' build/claim.txt > build/bad-hash.txt
+sed 's/^binary_sha256=.*/binary_sha256=0000000000000000000000000000000000000000000000000000000000000000/' build/claim.txt > build/bad-hash.txt
 if ./build/rxcheck --claim build/bad-hash.txt --report build/should-not-exist.json; then
   echo "Expected mismatched hash to be rejected" >&2; exit 1
 fi
