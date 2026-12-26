@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1020">
+  <meta name="description" content="REPLIXOR — evidence-first software investigation.">
+  <title>REPLIXOR — Software Investigation</title>
+  <link rel="stylesheet" href="./css/app.css">
+  <script defer src="./js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="REPLIXOR home">
+        <span class="brand-mark">R</span><span>REPLIXOR</span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-link active" href="#overview"><span>◫</span> Overview</a>
+        <a class="nav-link" href="#investigations"><span>⌕</span> Investigations</a>
+        <a class="nav-link" href="#evidence"><span>◈</span> Evidence</a>
+        <a class="nav-link" href="#reports"><span>▤</span> Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div>
+        <div><strong>Local preview</strong><small>Backend not connected</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+        <div class="topbar-right"><span class="environment-chip">DEVELOPMENT</span><button class="avatar" type="button" aria-label="Account">M</button></div>
+      </header>
+
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">EVIDENCE-FIRST SOFTWARE INVESTIGATION</p>
+          <h1>Understand what happened.<br><span>Prove what you found.</span></h1>
+          <p class="welcome-copy">Inspect binaries, examine crash evidence, and build traceable investigation reports from one workspace.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core">RX</div><i class="node node-a"></i><i class="node node-b"></i><i class="node node-c"></i></div>
+      </section>
+
+      <section class="section-heading" id="investigations">
+        <div><p class="eyebrow">YOUR WORKSPACE</p><h2>Investigation overview</h2></div>
+        <button class="primary-button" id="start-investigation" type="button">＋ Start investigation</button>
+      </section>
+
+      <section class="metric-grid" aria-label="Workspace summary">
+        <article class="metric-card"><div class="metric-top"><span>Investigations</span><span class="metric-icon">⌕</span></div><strong>—</strong><small>No investigation data yet</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Evidence items</span><span class="metric-icon">◈</span></div><strong>—</strong><small>Evidence store not connected</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Verified claims</span><span class="metric-icon">✓</span></div><strong>—</strong><small>Verifier not connected</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Open findings</span><span class="metric-icon">◎</span></div><strong>—</strong><small>Awaiting first investigation</small></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel recent-panel">
+          <div class="panel-heading"><div><p class="eyebrow">ACTIVITY</p><h3>Recent investigations</h3></div><span class="subtle-label">LATEST FIRST</span></div>
+          <div class="empty-state"><div class="empty-icon">⌕</div><strong>No investigations yet</strong><p>Your investigations will appear here after you create one.</p><button class="text-button" id="empty-start" type="button">Start your first investigation <span>→</span></button></div>
+        </article>
+        <article class="panel principles-panel" id="evidence">
+          <div class="panel-heading"><div><p class="eyebrow">TRUST MODEL</p><h3>Evidence before verdict</h3></div><span class="shield">◈</span></div>
+          <ul class="principle-list">
+            <li><span class="check">✓</span><div><strong>Traceable observations</strong><small>Every fact keeps its source and provenance.</small></div></li>
+            <li><span class="check">✓</span><div><strong>Claims stay separate</strong><small>A crash is not automatically a root cause.</small></div></li>
+            <li><span class="check">✓</span><div><strong>Honest outcomes</strong><small>INCONCLUSIVE and NOT_TESTABLE remain valid.</small></div></li>
+          </ul>
+        </article>
+      </section>
+
+      <footer id="reports"><span>REPLIXOR</span><span>Prototype shell · No backend connected</span></footer>
+    </main>
+  </div>
+  <dialog id="notice-dialog" class="notice-dialog">
+    <div class="dialog-mark">i</div><h2>Investigation setup is not connected yet</h2>
+    <p>This frontend is the first hosting milestone. Authentication, project creation, file intake and isolated execution will be enabled only after the backend and security boundary are implemented.</p>
+    <button class="primary-button" id="close-dialog" type="button">Got it</button>
+  </dialog>
+</body>
+</html>
