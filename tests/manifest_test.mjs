@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { verifyManifest } from "../app/js/core.js";
+import { readFile } from "node:fs/promises";
+import { webcrypto } from "node:crypto";
+globalThis.crypto ??= webcrypto;
+const source = await readFile(new URL("../app/js/core.js", import.meta.url), "utf8");
+const { verifyManifest } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
 
 const payload = new Blob(["REPLIXOR evidence payload"]);
 const digest = "4f2c8b8d4e4f8f5b4d4f2d6a8f9b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b";

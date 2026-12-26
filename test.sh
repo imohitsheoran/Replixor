@@ -100,7 +100,7 @@ grep -q '"output":' build/claim-report.json
 grep -q '"output_truncated":' build/claim-report.json
 
 # Evidence manifest verifier: acceptance, tamper, missing, path and schema cases.
-node --experimental-default-type=module tests/manifest_test.mjs\npython3 tests/manifest_tool_test.py tools/create_manifest.py
+node tests/manifest_test.mjs\npython3 tests/manifest_tool_test.py tools/create_manifest.py
 
 # Bounded Linux x86-64 ELF core-note inspection (synthetic fixtures only).
 cc -std=c11 -Wall -Wextra -Werror -O2 coreinspect.c -o build/coreinspect
