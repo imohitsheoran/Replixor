@@ -14,14 +14,14 @@ async function renderLayer(layer=activeLayer){
  const caseId=$("#caseSelect")?.value;if(!caseId){empty("Select an investigation","Choose an investigation to render its stored artifacts and evidence.");return;}
  const [arts0,facts0,runs0,obs0,claims0,checks0]=await Promise.all(["artifacts","parser_facts","runs","observations","claims","verifications"].map(all));
  const arts=arts0.filter(x=>x.investigation_id===caseId),facts=facts0.filter(x=>x.investigation_id===caseId),runs=runs0.filter(x=>x.investigation_id===caseId),obs=obs0.filter(x=>x.investigation_id===caseId),claims=claims0.filter(x=>x.investigation_id===caseId),checks=checks0.filter(x=>x.investigation_id===caseId);
- const buttons=(items,kind)=>items.map(x=>'<button type="button" class="evidence-node" data-kind="'+esc(kind)+'" data-id="'+esc(x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)+'"><small>'+esc(kind)+'</small><b>'+esc(x.fact_type||x.name||x.status||x.agent_name||x.statement||x.verdict||"Record")+'</b><span>'+esc(x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)+'</span></button>').join("");
+ const buttons=(items,kind)=>items.map(x=>'<button type="button" class="evidence-node" data-kind="'+esc(kind)+'" data-id="'+esc(x.node_id||x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)+'"><small>'+esc(kind)+'</small><b>'+esc(x.fact_type||x.name||x.status||x.agent_name||x.statement||x.verdict||"Record")+'</b><span>'+esc(x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)+'</span></button>').join("");
  const allRecords=[...arts,...facts,...runs,...obs,...claims,...checks];
  const structural=[];
  for(const parent of facts){
   const value=parent.value||{};
   if(value.schema!=="replixor.binary-inspection.v1"||value.status!=="PARSED")continue;
   const list=Array.isArray(value.facts)?value.facts:Array.isArray(value.sections)?value.sections:[];
-  list.forEach((entry,index)=>structural.push({evidence_id:parent.evidence_id,parent_evidence_id:parent.evidence_id,artifact_id:parent.artifact_id,fact_type:entry.kind||"binary.section",index,value:entry,producer:parent.producer,provenance:parent.provenance,created_at:parent.created_at}));
+  list.forEach((entry,index)=>structural.push({node_id:parent.evidence_id+":struct:"+index,evidence_id:parent.evidence_id,parent_evidence_id:parent.evidence_id,artifact_id:parent.artifact_id,fact_type:entry.kind||"binary.section",index,value:entry,producer:parent.producer,provenance:parent.provenance,created_at:parent.created_at}));
  }
  target.innerHTML="";
  if(layer==="overview"){
@@ -39,7 +39,7 @@ async function renderLayer(layer=activeLayer){
   target.innerHTML='<h3>Crash and failure evidence</h3><p class="hint">Imported run records are displayed as reported. They are not authenticated execution attestations and do not prove root cause.</p><div class="evidence-node-list">'+buttons(runs,"Imported run")+'</div>';
   if(!runs.length)empty("No runtime evidence","No run records are imported. Crash location and failure paths remain unverified.");
  }
- target.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.id,kind=b.dataset.kind;const item=[...allRecords,...structural].find(x=>(x.parent_evidence_id||x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)===id);if(item)inspect(item,kind);}));
+ target.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.id,kind=b.dataset.kind;const item=[...allRecords,...structural].find(x=>(x.node_id||x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)===id);if(item)inspect(item,kind);}));
  if(!target.querySelector("[data-id]"))$("#inspectorContent").innerHTML="<h3>Evidence inspector</h3><p class='muted'>No selectable records in this view.</p>";
 }
 document.querySelectorAll(".canvas-tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".canvas-tab").forEach(x=>x.classList.toggle("active",x===b));renderLayer(b.dataset.layer);}));
