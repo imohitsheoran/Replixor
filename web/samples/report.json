@@ -1,0 +1,11 @@
+{
+  "schema": "replixor.report.v1",
+  "verdict": "NOT_TESTABLE",
+  "reason_code": "SAMPLE_REPORT_DEMONSTRATION_ONLY",
+  "runs": [],
+  "limitations": [
+    "This is pre-generated sample data for the REPLIXOR walkthrough; it is not the result of testing your program.",
+    "No binary or input was executed for this sample report.",
+    "Use the Linux rxcheck tool and your own authorized test files for a real claim."
+  ]
+}
