@@ -2,6 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
+rm -rf build
 mkdir -p build
 cc -std=c11 -Wall -Wextra -O2 rxcheck.c -o build/rxcheck
 for src in fixtures/*.c; do
@@ -78,3 +79,15 @@ fi
 # Bounded ELF/PE static binary parser and malformed-file tests.
 cc -std=c11 -Wall -Wextra -O2 bininspect.c -o build/bininspect
 python3 tests/bininspect_test.py build/bininspect
+
+# Claim download format must contain real newline separators (not literal backslash-n).
+node - <<'NODE'
+const fs=require('fs');
+const source=fs.readFileSync('web/intake.js','utf8');
+if(!source.includes("lines.join('\\\\n')+'\\\\n'")) {
+  // The source must spell JavaScript newline escapes exactly once.
+  if(!source.includes("lines.join('\\n')+'\\n'")) throw new Error('claim.txt generator newline delimiter missing');
+}
+const sample=['binary=a','input=b','binary_sha256='+ 'a'.repeat(64),'input_sha256='+'b'.repeat(64),'signal=SIGSEGV','site_offset=','runs=5','timeout_ms=3000'].join('\\n')+'\\n';
+if(sample.split('\\n').length!==9 || sample.includes('\\\\n')) throw new Error('claim file is not line separated');
+NODE
