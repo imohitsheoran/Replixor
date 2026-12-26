@@ -51,9 +51,9 @@ const schema = a.schema({
       targetArchitecture: a.string(),
       status: a.enum([
         "CREATED",
-        "QUEUED",
-        "RUNNING",
-        "AWAITING_VERIFICATION",
+        "INGESTING",
+        "ANALYZING",
+        "REVIEW_REQUIRED",
         "COMPLETED",
         "FAILED",
         "CANCELLED",
@@ -67,7 +67,15 @@ const schema = a.schema({
     .model({
       companyId: a.id().required(),
       investigationId: a.id().required(),
-      evidenceType: a.string().required(),
+      evidenceType: a.enum([
+        "BINARY_METADATA",
+        "CRASH_ARTIFACT",
+        "RUNTIME_FACT",
+        "ENVIRONMENT_MANIFEST",
+        "TEST_RESULT",
+        "LOG",
+        "OTHER",
+      ]).required(),
       artifactUri: a.string(),
       sha256: a.string().required(),
       source: a.string().required(),
@@ -87,6 +95,9 @@ const schema = a.schema({
         "HYPOTHESIS",
         "FINDING",
         "ROOT_CAUSE",
+        "ENVIRONMENT",
+        "REPRODUCIBILITY",
+        "OTHER",
       ]),
       evidenceIds: a.string().array(),
       verdict: a.enum([
@@ -97,6 +108,20 @@ const schema = a.schema({
       ]),
       reviewerId: a.string(),
       rationale: a.string(),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  AuditEvent: a
+    .model({
+      companyId: a.id().required(),
+      investigationId: a.id(),
+      actorId: a.string().required(),
+      action: a.string().required(),
+      resourceType: a.string().required(),
+      resourceId: a.string(),
+      outcome: a.enum(["ALLOWED", "DENIED", "FAILED"]).required(),
+      details: a.json(),
+      occurredAt: a.datetime().required(),
     })
     .authorization((allow) => [allow.owner()]),
 
