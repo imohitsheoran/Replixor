@@ -26,7 +26,7 @@ assert.match(html, /id="agents"/, "Agent workflow section must exist");
 assert.match(html, /id="visualizer"/, "Evidence visualizer section must exist");
 assert.match(main, /team_members/, "Team roster must be persisted locally");
 assert.match(main, /demo_pin/, "Prototype member PIN must be generated");
-assert.match(db, /DB_VERSION=3/, "Database version must migrate existing malformed team member stores");
+assert.ok(db.includes("DB_VERSION=3"), "Database version must migrate existing malformed team member stores");
 assert.match(db, /tx\.objectStore\("team_members"\)\.keyPath!==\"member_id\"/, "Upgrade must repair the earlier incorrect team member key path");
 assert.match(main, /workflowId=id\(\)/, "Each agent workflow execution must have a stable workflow ID");
 assert.match(main, /assigned_to:assigned\("tester"\)/, "Tester agents must be assigned to a roster tester when available");
