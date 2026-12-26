@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://replixor.dev/schemas/investigation-v1.schema.json",
+  "title": "REPLIXOR Investigation Contract v1",
+  "description": "Versioned, evidence-first records. This contract describes data shape; it does not assert that a claim is true.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/investigation"
+    },
+    {
+      "$ref": "#/$defs/evidence"
+    },
+    {
+      "$ref": "#/$defs/claim"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "investigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_type",
+        "investigation_id",
+        "company_id",
+        "title",
+        "status",
+        "created_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "record_type": {
+          "const": "investigation"
+        },
+        "investigation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "company_id": {
+          "$ref": "#/$defs/id"
+        },
+        "project_id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "target_format": {
+          "type": "string",
+          "enum": [
+            "ELF",
+            "PE",
+            "MACHO",
+            "UNKNOWN"
+          ]
+        },
+        "target_architecture": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "INGESTING",
+            "ANALYZING",
+            "REVIEW_REQUIRED",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_type",
+        "evidence_id",
+        "investigation_id",
+        "kind",
+        "source",
+        "sha256",
+        "observed_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "record_type": {
+          "const": "evidence"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "investigation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "BINARY_METADATA",
+            "CRASH_ARTIFACT",
+            "RUNTIME_FACT",
+            "ENVIRONMENT_MANIFEST",
+            "TEST_RESULT",
+            "LOG",
+            "OTHER"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "component",
+            "version"
+          ],
+          "properties": {
+            "component": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "locator": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "media_type": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_type",
+        "claim_id",
+        "investigation_id",
+        "statement",
+        "claim_type",
+        "evidence_ids",
+        "status"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "record_type": {
+          "const": "claim"
+        },
+        "claim_id": {
+          "$ref": "#/$defs/id"
+        },
+        "investigation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "claim_type": {
+          "type": "string",
+          "enum": [
+            "OBSERVATION",
+            "HYPOTHESIS",
+            "ROOT_CAUSE",
+            "ENVIRONMENT",
+            "REPRODUCIBILITY",
+            "OTHER"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "UNREVIEWED",
+            "SUPPORTED",
+            "REFUTED",
+            "INCONCLUSIVE",
+            "NOT_TESTABLE"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reviewed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claim_type": {
+                "const": "ROOT_CAUSE"
+              }
+            },
+            "required": [
+              "claim_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "not": {
+                  "const": "SUPPORTED"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
