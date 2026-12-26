@@ -51,7 +51,7 @@ There is no secure sandbox. Only execute programs you own or are explicitly auth
 
 - Linux/POSIX only; target is Linux x86-64 ELF.
 - No disposable VM, network isolation, or hostile-binary containment. Do not run unknown/customer binaries.
-- Core dump parsing and crash instruction-location extraction are not yet integrated; claimed locations cannot receive VERIFIED.
+- `coreinspect.c` now reads Linux x86-64 ELF core PT_NOTE / NT_PRSTATUS records and reports the saved signal, PID and RIP. This is a standalone parser; it is not yet bound into rxcheck verdicts or the evidence bundle. RIP alone does not establish a faulting source line or root cause.
 - No argv or environment-variable support.
 - Hashing depends on the sha256sum utility.
 - Empty and zero-byte controls are basic checks, not exhaustive input minimization.
@@ -90,7 +90,7 @@ Open [app/index.html](app/index.html) or visit the deployed [Investigation Works
 ### Current status and boundaries
 
 - The workspace stores projects, investigations, artifacts, parser facts, jobs, runs and verification records in IndexedDB.
-- Intake stores the selected binary as a Blob locally and records its SHA-256. The current browser-side detector is **signature-level intake only**, not the required C/WASM ELF/PE structural parser.
+- Intake stores the selected binary as a Blob locally and records its SHA-256. The browser-side detector initially identifies file signatures. The C ELF/PE structural parser is compiled to WebAssembly by the Pages deployment workflow and exposed through the workspace parser control; CI validates the module syntax and native parser tests, but full real-browser end-to-end verification remains open.
 - Job export is a handoff manifest. It does not launch a native process.
 - Result import checks schema, job ID and binary/input/config hash bindings.
 - The current evidence action deliberately returns INCONCLUSIVE until a complete manifest-backed evidence bundle is available. It does not manufacture ACCEPT.
@@ -110,4 +110,9 @@ cc -std=c11 -Wall -Wextra -O2 bininspect.c -o bininspect
 python3 tests/bininspect_test.py ./bininspect
 ```
 
-It validates ELF identification/header and program/section table ranges, checks ELF segment file ranges, and validates PE signatures, optional-header class, section table and raw section ranges. Output uses `replixor.binary-inspection.v1`; malformed inputs return `NOT_TESTABLE` with a reason code. This parser reports structure only: it does not disassemble, infer behaviour, locate a crash, or establish root cause. It is not yet compiled to WASM or connected to the browser intake flow.
+It validates ELF identification/header and program/section table ranges, checks ELF segment file ranges, and validates PE signatures, optional-header class, section table and raw section ranges. Output uses `replixor.binary-inspection.v1`; malformed inputs return `NOT_TESTABLE` with a reason code. This parser reports structure only: it does not disassemble, infer behaviour, locate a crash, or establish root cause. The Pages workflow compiles this parser to WebAssembly for the browser workspace. Native C parser tests run in CI; browser runtime testing is still required.
+
+
+## Linux x86-64 core dump inspector (new)
+
+`coreinspect.c` reads bounded ELF64 core `PT_NOTE` records and extracts the first `NT_PRSTATUS` saved signal, PID and RIP. Build with `cc -std=c11 -Wall -Wextra -Werror -O2 coreinspect.c -o coreinspect`; run `./coreinspect core.dump`. Synthetic valid, truncated and unknown-file tests run from `tests/coreinspect_test.py` in CI. This is read-only structural evidence, not a root-cause analyzer; it currently supports little-endian Linux x86-64 ELF core files only. See [docs/CORE_INSPECTOR.md](docs/CORE_INSPECTOR.md).
