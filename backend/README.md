@@ -1,98 +1,74 @@
-# REPLIXOR backend — AWS Amplify Gen 2
+# REPLIXOR backend — self-hosted authentication foundation
 
-This directory contains the Amplify Gen 2 infrastructure foundation and
-cloud-independent domain services for the Linux x86-64 ELF crash-investigation
-MVP.
+The backend is being built as a portable Node.js API with PostgreSQL. AWS
+Amplify has been removed from the architecture.
 
-## Infrastructure definitions in the repository
+## Current authentication implementation
 
-- **Auth:** email-based authentication through Amplify Auth.
-- **Data:** Company, Membership, Project, Investigation, EvidenceRecord, Claim,
-  AgentTask and AuditEvent models.
-- **Storage:** private per-identity S3 paths for initial uploads.
-- **Data authorization:** owner-protected model records; user-pool is the
-  default API authorization mode.
+- Email/password registration and login endpoints.
+- Passwords hashed with Argon2id; plaintext passwords are never stored.
+- PostgreSQL-backed server sessions with HttpOnly cookies.
+- Session ID regeneration after successful login/registration.
+- CSRF token required for state-changing authentication requests.
+- Rate limiting on registration and login.
+- Exact-origin CORS allowlist and Helmet security headers.
+- Atomic first-time company, user and ADMIN membership creation.
+- Login response exposes only public user/company/role fields.
 
-## Domain services implemented
+## API endpoints
 
-- `services/agent-orchestrator.ts` creates the five-task MVP plan: two Tester
-  tasks, two Analyzer tasks and one Evidence Verifier task. The verifier is
-  blocked until all four upstream tasks succeed.
-- `services/claim-evidence-policy.ts` checks evidence references, SHA-256
-  syntax, integrity state and provenance presence before a claim enters
-  independent review.
-- `tests/domain-services.test.ts` covers task planning, verifier gating,
-  missing evidence, valid evidence linkage and invalid evidence metadata.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/health | API health |
+| GET | /api/auth/csrf | Obtain CSRF token |
+| POST | /api/auth/register | Create user, company and ADMIN membership |
+| POST | /api/auth/login | Authenticate and create session |
+| GET | /api/auth/me | Return current authenticated user |
+| POST | /api/auth/logout | Destroy current session |
 
-These are deterministic planning and policy modules. They do not invoke AI
-models, run tests, persist task state, execute binaries, or produce final
-VERIFIED/REFUTED verdicts.
-
-## Security boundary
-
-This is not yet a completed production backend. Owner protection does not
-provide company-wide collaboration. Current private storage paths are per
-identity, not per company.
-
-Do not change records or objects to public/authenticated-wide access to make
-team sharing work. Before enabling shared company data, implement server-side
-membership resolution and role checks for every company-scoped operation.
-Never trust a company ID, role, or storage path merely because the browser sent
-it. Add tests proving that users from one company cannot access another
-company's records or artifacts.
-
-Untrusted binaries must not execute inside API request handlers or ordinary
-serverless functions. Execution requires a separately isolated worker runtime.
+The browser must send credentials and the CSRF header for POST requests.
+Never store session identifiers or passwords in localStorage.
 
 ## Local setup
 
-Prerequisites: Node.js 22+, npm, an AWS account, and AWS credentials or an
-authorized deployment role with permission to provision the required services.
+Requirements: Node.js 22+ and PostgreSQL 14+.
 
-From this directory:
+1. Create a PostgreSQL database and user.
+2. Apply `db/migrations/001_identity.sql`.
+3. Copy `.env.example` to `.env` and set a strong random SESSION_SECRET,
+   DATABASE_URL and exact FRONTEND_ORIGIN.
+4. Install dependencies and start the API:
 
 ```sh
 npm install
-npm run typecheck
-npm run test:domain
-npx ampx sandbox
+npm start
 ```
 
-Provisioning creates cloud resources and may incur charges. Confirm account,
-region, IAM permissions and expected cost first.
+For local frontend development, serve `frontend/` at the origin configured in
+`FRONTEND_ORIGIN` and set `window.REPLIXOR_API_BASE` in
+`frontend/js/config.js` to the API origin.
 
-## Deterministic domain rules
+## Deployment boundary
 
-The dependency-free rules in `domain/investigation.mjs` define the MVP's five
-agent task slots, legal investigation lifecycle transitions and evidence gates
-for claim verdicts. Run them locally with:
+The API is not deployed yet. GitHub Pages serves static files only and cannot
+host this Node.js process or PostgreSQL. Choose a portable Node.js host and
+managed or self-hosted PostgreSQL before enabling real user registration.
+Production requires HTTPS, secure database networking, backups, secret
+management, monitoring and a reviewed cookie/CORS deployment topology.
 
-```sh
-npm run test:domain
-```
+If frontend and API use different sites, browser third-party-cookie policies
+may block session cookies even with CORS configured. Prefer serving the API
+under the same site (for example through a reverse proxy) and validate the
+production cookie settings before release.
 
-These are unit-tested policy functions, not deployed API authorization. A
-production handler must derive verifier approval from trusted persisted state,
-not accept a browser-provided boolean.
+## Remaining security and product work
 
-## Deployment
+- Email verification, password reset and account recovery.
+- Multi-company membership selection and invitations.
+- Server-enforced company-scoped authorization on every project/investigation API.
+- Audit events and security event monitoring.
+- Login abuse monitoring, account lockout policy and deployment security review.
+- Projects, investigations, evidence and agent task persistence APIs.
+- Isolated Linux x86-64 binary execution workers.
 
-The current GitHub Pages workflow only publishes the static frontend; it does
-not deploy this backend. Connect the repository to an Amplify Gen 2 app and
-configure the backend monorepo path as `backend`, or use an authorized CI
-role to run `npx ampx pipeline-deploy`.
-
-## Remaining implementation before production
-
-- Atomic company onboarding and first ADMIN membership creation.
-- Invitations, membership acceptance and server-enforced RBAC.
-- Secure tenant-scoped queries and mutations with cross-tenant denial tests.
-- Company-scoped artifact access after membership authorization is enforced.
-- Evidence hashing, provenance validation and append-only audit events.
-- Investigation lifecycle APIs, durable queue and worker orchestration.
-- Real Tester/Analyzer execution and independent verifier implementation.
-- Isolated Linux x86-64 ELF execution workers and crash reproduction.
-- Verdict adjudication, report generation, deployment and operational tests.
-
-Never store passwords, AWS credentials, access tokens or secret keys in this
-repository or browser code.
+Do not commit `.env`, database credentials, session secrets or production data.
