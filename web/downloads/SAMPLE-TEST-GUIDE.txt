@@ -1,0 +1,43 @@
+REPLIXOR - FIRST LOCAL TEST (Linux x86-64)
+==========================================
+
+Files in this folder:
+- sample-crash.c: tiny demo program. It raises SIGSEGV only when stdin starts with BOOM.
+- sample-crash.input: input that triggers the demo crash.
+- sample-safe.input: input that should finish normally.
+
+1. Download these files and rxcheck.c from the REPLIXOR workspace.
+2. Put all downloaded files in one folder on a Linux x86-64 machine.
+3. Open a terminal in that folder and compile the demo:
+   cc -g -O0 sample-crash.c -o sample-crash
+4. Confirm the demo input locally (expected: Segmentation fault):
+   ./sample-crash < sample-crash.input
+   This command intentionally crashes the small demo program.
+5. Build the checker:
+   cc -std=c11 -Wall -Wextra -O2 rxcheck.c -o rxcheck
+6. Open https://imohitsheoran.github.io/Replixor/web/
+7. Choose binary file: sample-crash (the compiled executable).
+8. Click 'Verify Your Existing Crash'. Fill:
+   Build ID/version: demo-1
+   Operating system: Linux x86-64
+   Expected crash signal: SIGSEGV
+   Run command: ./sample-crash
+   Execution permission: select the authorization option.
+   Failing input file: sample-crash.input
+9. Click 'Check Existing Crash Details' to check that required details are present.
+10. Click 'Download claim.txt'. Save claim.txt in the same folder as the binary, input and rxcheck.c.
+11. In the terminal, run:
+   ./rxcheck --claim claim.txt --report report.json
+12. Return to the workspace, choose 'Import report.json', and select the report just created.
+13. Read the verdict, run observations and limitations. Export report as HTML if needed.
+
+Optional safe-input check:
+   ./sample-crash < sample-safe.input
+Expected: prints OK and exits normally. rxcheck itself also runs empty and one-zero-byte controls.
+
+IMPORTANT:
+- This is a deliberately crashing demo program, not malware. Run only this supplied sample or programs you own/are authorized to test.
+- REPLIXOR currently has NO secure sandbox. rxcheck runs the selected program with your normal user permissions.
+- Prototype execution is Linux/POSIX only; GitHub Pages/browser does not execute the binary.
+- Do not run unknown/customer binaries. A VERIFIED result only covers the declared binary, input, signal and conditions; it does not prove root cause.
+- Use a fresh report filename if report.json already exists; rxcheck refuses to overwrite an existing report.
