@@ -16,11 +16,18 @@ async function renderLayer(layer=activeLayer){
  const arts=arts0.filter(x=>x.investigation_id===caseId),facts=facts0.filter(x=>x.investigation_id===caseId),runs=runs0.filter(x=>x.investigation_id===caseId),obs=obs0.filter(x=>x.investigation_id===caseId),claims=claims0.filter(x=>x.investigation_id===caseId),checks=checks0.filter(x=>x.investigation_id===caseId);
  const buttons=(items,kind)=>items.map(x=>'<button type="button" class="evidence-node" data-kind="'+esc(kind)+'" data-id="'+esc(x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)+'"><small>'+esc(kind)+'</small><b>'+esc(x.fact_type||x.name||x.status||x.agent_name||x.statement||x.verdict||"Record")+'</b><span>'+esc(x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)+'</span></button>').join("");
  const allRecords=[...arts,...facts,...runs,...obs,...claims,...checks];
+ const structural=[];
+ for(const parent of facts){
+  const value=parent.value||{};
+  if(value.schema!=="replixor.binary-inspection.v1"||value.status!=="PARSED")continue;
+  const list=Array.isArray(value.facts)?value.facts:Array.isArray(value.sections)?value.sections:[];
+  list.forEach((entry,index)=>structural.push({evidence_id:parent.evidence_id,parent_evidence_id:parent.evidence_id,artifact_id:parent.artifact_id,fact_type:entry.kind||"binary.section",index,value:entry,producer:parent.producer,provenance:parent.provenance,created_at:parent.created_at}));
+ }
  target.innerHTML="";
  if(layer==="overview"){
-  target.innerHTML='<h3>Investigation evidence overview</h3><div class="graph-flow">'+[["Artifacts",arts.length],["Parser facts",facts.length],["Runs",runs.length],["Agent observations",obs.length],["Claims",claims.length],["Verifier records",checks.length]].map((x,i)=>'<div class="graph-node"><small>0'+(i+1)+'</small><b>'+x[0]+'</b><strong>'+x[1]+'</strong></div>').join('<span class="graph-arrow">→</span>')+'</div><p class="hint">Arrows indicate the stored workflow sequence only; they do not establish causation or execution semantics.</p><h3>Evidence records</h3><div class="evidence-node-list">'+buttons([...arts,...facts,...runs,...checks],"Record")+'</div>';
+  target.innerHTML='<h3>Investigation evidence overview</h3><div class="graph-flow">'+[["Artifacts",arts.length],["Parser facts",facts.length],["Runs",runs.length],["Agent observations",obs.length],["Claims",claims.length],["Verifier records",checks.length]].map((x,i)=>'<div class="graph-node"><small>0'+(i+1)+'</small><b>'+x[0]+'</b><strong>'+x[1]+'</strong></div>').join('<span class="graph-arrow">→</span>')+'</div><p class="hint">Arrows indicate the stored workflow sequence only; they do not establish causation or execution semantics.</p><h3>Evidence records</h3><div class="evidence-node-list">'+buttons([...arts,...facts,...structural,...runs,...checks],"Record")+'</div>';
  }else if(layer==="dfd"){
-  target.innerHTML='<h3>Artifact-to-fact evidence map</h3><p class="hint">Only explicit artifact references are connected. This is provenance mapping, not runtime data-flow reconstruction.</p><div class="evidence-map">'+arts.map(a=>'<section class="map-group"><h4>Artifact · '+esc(a.name)+'</h4><p class="muted">'+esc(a.kind)+' · SHA-256 '+esc(a.sha256)+'</p><div class="evidence-node-list">'+buttons(facts.filter(f=>f.artifact_id===a.artifact_id),"Parser fact")+'</div></section>').join("")+(facts.some(f=>!arts.some(a=>a.artifact_id===f.artifact_id))?'<section class="map-group"><h4>Unmatched facts</h4><div class="evidence-node-list">'+buttons(facts.filter(f=>!arts.some(a=>a.artifact_id===f.artifact_id)),"Parser fact")+'</div></section>':"")+'</div>';
+  target.innerHTML='<h3>Artifact-to-fact evidence map</h3><p class="hint">Only explicit artifact references are connected. This is provenance mapping, not runtime data-flow reconstruction.</p><div class="evidence-map">'+arts.map(a=>'<section class="map-group"><h4>Artifact · '+esc(a.name)+'</h4><p class="muted">'+esc(a.kind)+' · SHA-256 '+esc(a.sha256)+'</p><div class="evidence-node-list">'+buttons([...facts.filter(f=>f.artifact_id===a.artifact_id),...structural.filter(f=>f.artifact_id===a.artifact_id)],"Parser fact")+'</div></section>').join("")+(facts.some(f=>!arts.some(a=>a.artifact_id===f.artifact_id))?'<section class="map-group"><h4>Unmatched facts</h4><div class="evidence-node-list">'+buttons([...facts.filter(f=>!arts.some(a=>a.artifact_id===f.artifact_id)),...structural.filter(f=>!arts.some(a=>a.artifact_id===f.artifact_id))],"Parser fact")+'</div></section>':"")+'</div>';
   if(!arts.length&&!facts.length)empty("No evidence to map","Add an artifact and run the structural inspector. No relationships will be fabricated.");
  }else if(layer==="er"){
   target.innerHTML='<h3>Stored evidence entities</h3><p class="hint">These are local record types and their counts, not a discovered application database schema.</p><div class="evidence-node-list">'+buttons(allRecords,"Entity record")+'</div>';
@@ -32,7 +39,7 @@ async function renderLayer(layer=activeLayer){
   target.innerHTML='<h3>Crash and failure evidence</h3><p class="hint">Imported run records are displayed as reported. They are not authenticated execution attestations and do not prove root cause.</p><div class="evidence-node-list">'+buttons(runs,"Imported run")+'</div>';
   if(!runs.length)empty("No runtime evidence","No run records are imported. Crash location and failure paths remain unverified.");
  }
- target.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.id,kind=b.dataset.kind;const item=allRecords.find(x=>(x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)===id);if(item)inspect(item,kind);}));
+ target.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.id,kind=b.dataset.kind;const item=[...allRecords,...structural].find(x=>(x.parent_evidence_id||x.evidence_id||x.artifact_id||x.run_id||x.observation_id||x.claim_id||x.verification_id)===id);if(item)inspect(item,kind);}));
  if(!target.querySelector("[data-id]"))$("#inspectorContent").innerHTML="<h3>Evidence inspector</h3><p class='muted'>No selectable records in this view.</p>";
 }
 document.querySelectorAll(".canvas-tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".canvas-tab").forEach(x=>x.classList.toggle("active",x===b));renderLayer(b.dataset.layer);}));
@@ -47,5 +54,6 @@ $("#projects")?.addEventListener("click",e=>{const card=e.target.closest("[data-
 $("#caseSelect")?.addEventListener("change",()=>{if($("#caseSelect").value){showView("visualizer");renderLayer(activeLayer);}});
 $("#createProject")?.addEventListener("click",()=>setTimeout(updateMetrics,250));
 $("#investigationForm")?.addEventListener("submit",()=>setTimeout(()=>{updateMetrics();showView("visualizer");renderLayer(activeLayer);},450));
+window.addEventListener("replixor:evidence-updated",()=>renderLayer(activeLayer));
 window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(titles[id])showView(id);});
 const initial=location.hash.slice(1);if(titles[initial])showView(initial);else showView("dashboard");
