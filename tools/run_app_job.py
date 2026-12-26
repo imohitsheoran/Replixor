@@ -66,7 +66,7 @@ def main():
             "timeout_ms=" + str(timeout),
         ]
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".claim", delete=False) as claim_file:
-            claim_file.write("\\n".join(claim_lines) + "\\n")
+            claim_file.write("\n".join(claim_lines) + "\n")
             claim_path = Path(claim_file.name)
         try:
             command = [str(args.rxcheck), "--claim", str(claim_path),
