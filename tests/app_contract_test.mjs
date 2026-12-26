@@ -11,7 +11,7 @@ assert.equal(ids.length, new Set(ids).size, "HTML element IDs must be unique");
 
 const required = [
   "createProject", "memberForm", "memberName", "memberRole", "teamRoster", "envProfile", "investigationForm", "projectSelect", "caseTitle",
-  "binary", "input", "os", "arch", "interface", "config",
+  "binary", "input", "os", "arch", "interface", "config", "expectedSignal", "crashLocation",
   "caseSelect", "binaryFacts", "parseBinary", "exportReport",
   "environmentNote", "exportJob", "resultFile", "runAgents",
   "agentBoard", "refreshViz", "vizSummary", "vizTimeline",
@@ -49,3 +49,9 @@ assert.match(main, /replixor\.report\.v1/, "rxcheck reports must be importable a
 assert.match(main, /HASH_BOUND_UNAUTHENTICATED/, "Imported rxcheck JSON must not be treated as authenticated execution");
 assert.match(core, /BINARY_BINDING_MISSING_OR_MISMATCH/, "Evidence bundles must bind to the selected binary");
 assert.match(core, /WORKER_SIGNATURE_VERIFICATION_NOT_CONFIGURED/, "Unsigned worker results must not be trusted");
+
+assert.match(html, /id="expectedSignal"[^>]*required/, "Expected crash signal must be captured at intake");
+assert.match(html, /id="crashLocation"/, "Optional crash location must be captured at intake");
+assert.match(main, /claim:c\.claim/, "Expected signal and location must travel with exported jobs");
+assert.match(main, /Reported: '\+esc\(run\.reported_verdict\)\+' \(not authenticated\)/, "Imported report verdict must be explicitly labelled unauthenticated");
+assert.match(main, /unsupportedInput=.*detected_format==="UNKNOWN"/, "Unknown/text inputs must be NOT_TESTABLE");
