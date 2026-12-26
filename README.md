@@ -98,3 +98,16 @@ Open [app/index.html](app/index.html) or visit the deployed [Investigation Works
 - The full P0/P1 completion gate remains open: full C/WASM parser, native worker job contract integration, complete portable bundle verifier, complete replay/comparison, UI persistence/export-restore tests and end-to-end acceptance suite.
 
 The older `web/` page remains the rxcheck claim-preparation/report-import interface. The new `app/` path is the local-first workspace foundation; it must not be described as a completed full investigation engine yet.
+
+
+## Static binary structure parser (new)
+
+A standalone, read-only C parser now handles bounded ELF32/ELF64 and PE32/PE32+ header inspection:
+
+```sh
+cc -std=c11 -Wall -Wextra -O2 bininspect.c -o bininspect
+./bininspect ./program
+python3 tests/bininspect_test.py ./bininspect
+```
+
+It validates ELF identification/header and program/section table ranges, checks ELF segment file ranges, and validates PE signatures, optional-header class, section table and raw section ranges. Output uses `replixor.binary-inspection.v1`; malformed inputs return `NOT_TESTABLE` with a reason code. This parser reports structure only: it does not disassemble, infer behaviour, locate a crash, or establish root cause. It is not yet compiled to WASM or connected to the browser intake flow.
