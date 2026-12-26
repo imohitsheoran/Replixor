@@ -7,7 +7,12 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "noEmit": true
+    "noEmit": true,
+    "types": ["node"]
   },
-  "include": ["amplify/**/*.ts"]
+  "include": [
+    "amplify/**/*.ts",
+    "services/**/*.ts",
+    "tests/**/*.ts"
+  ]
 }
