@@ -2,18 +2,27 @@
   "name": "replixor-backend",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=22" },
   "scripts": {
-    "sandbox": "ampx sandbox",
-    "deploy": "ampx pipeline-deploy",
-    "generate:outputs": "ampx generate outputs --format json --out-dir ../frontend",
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
     "test:domain": "node --test domain/*.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "test:auth": "node --test tests/auth/*.test.mjs"
+  },
+  "dependencies": {
+    "argon2": "^0.41.1",
+    "connect-pg-simple": "^10.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.0",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
-    "@aws-amplify/backend": "^1.16.1",
-    "@aws-amplify/backend-cli": "^1.4.0",
-    "@types/node": "^22.15.30",
-    "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "supertest": "^7.1.1"
   }
 }
