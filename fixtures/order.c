@@ -1,5 +1,4 @@
 #include <stdio.h>
-static int apply_discount(int total,int discount){return total-discount;}
-static int apply_tax(int total,int tax){return total+tax;}
-static int apply_fee(int total,int fee){return total-fee;}
-int main(int argc,char **argv){int total=100;int discount=(argc>1)?30:10;total=apply_discount(total,discount);total=apply_tax(total,7);total=apply_fee(total,30);printf("total=%d\n",total);if(total>=50)puts("condition=true");else puts("condition=false");return total>=50?0:1;}
+#include <stdlib.h>
+static void trace(const char *name,int before,int value,int line,const char *code){printf("RXTRACE|%s|%d|%d|%d|%s\n",name,before,value,line,code);fflush(stdout);}
+int main(void){char mode=0;(void)scanf("%c",&mode);int total=100;trace("Start",0,total,13,"int total = 100;");int discount=(mode=='B')?30:10;int before=total;total-=discount;trace("Discount",before,total,15,"total -= discount;");before=total;total+=7;trace("Tax",before,total,17,"total += 7;");before=total;total-=30;trace("Fee",before,total,19,"total -= 30;");int valid=total>=50;trace("total >= 50",total,valid,20,"int valid = total >= 50;");if(!valid){volatile int *invalid=(int*)0;*invalid=1;}puts("condition=true");return 0;}
