@@ -1,0 +1,11 @@
+{
+  "schema": "replixor.quick-check.sample.v1",
+  "sample": true,
+  "outcome": "NO_CRASH_OBSERVED",
+  "runs": [
+    {"run": 1, "observation": "NO_SIGNAL", "timed_out": false},
+    {"run": 2, "observation": "NO_SIGNAL", "timed_out": false},
+    {"run": 3, "observation": "NO_SIGNAL", "timed_out": false}
+  ],
+  "limitations": ["Prepared sample data only; no uploaded program was executed.", "No crash observed in a few runs does not prove the program is safe or bug-free."]
+}
