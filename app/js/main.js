@@ -58,16 +58,35 @@ async function renderAgentHistory(){
 $("#refreshViz").onclick=renderVisualizer;
 $("#runAgents").onclick=async()=>{
  if(!selected)return;
- const facts=(await all("parser_facts")).filter(x=>x.investigation_id===selected),arts=(await all("artifacts")).filter(x=>x.investigation_id===selected),runs=(await all("runs")).filter(x=>x.investigation_id===selected);
- const agents=[
- {id:"tester-01",name:"AI Tester 01",role:"Input & crash scenario",task:"Review available input artifacts and imported execution runs.",result:arts.some(x=>x.kind==="INPUT")?"Input artifact present; execution still requires an approved worker result.":"No input artifact; test execution is not ready.",status:arts.some(x=>x.kind==="INPUT")?"READY":"BLOCKED"},
- {id:"tester-02",name:"AI Tester 02",role:"Repeatability & controls",task:"Check whether repeated worker-run evidence is available.",result:runs.length>=2?"Multiple imported runs available for comparison.":"Insufficient imported runs to assess repeatability.",status:runs.length>=2?"COMPLETED":"WAITING"},
- {id:"analyzer-01",name:"AI Analyzer 01",role:"Binary & structure",task:"Summarize parser facts without inferring program behavior.",result:facts.length?facts.map(x=>x.fact_type).join(", "):"No parser facts available.",status:facts.length?"COMPLETED":"WAITING"},
- {id:"analyzer-02",name:"AI Analyzer 02",role:"Claim & evidence mapping",task:"Check whether run observations can be linked to evidence IDs.",result:runs.length?"Imported run records found; no causal conclusion is inferred.":"No run observations available to map.",status:runs.length?"COMPLETED":"WAITING"},
- {id:"verifier-01",name:"Evidence Verifier",role:"Independent integrity gate",task:"Require a manifest-backed evidence bundle before ACCEPT.",result:"Current case remains INCONCLUSIVE until a complete bundle passes file integrity checks.",status:"INCONCLUSIVE"}
+ const workflowId=id(),created=now();
+ const facts=(await all("parser_facts")).filter(x=>x.investigation_id===selected);
+ const arts=(await all("artifacts")).filter(x=>x.investigation_id===selected);
+ const runs=(await all("runs")).filter(x=>x.investigation_id===selected);
+ const members=(await all("team_members")).filter(x=>x.investigation_id===selected);
+ const assigned=(role)=>members.find(x=>x.role===role)?.name||"Unassigned · prototype agent";
+ const input=arts.find(x=>x.kind==="INPUT");
+ const binary=arts.find(x=>x.kind==="BINARY");
+ const crashed=runs.filter(x=>x.status==="CRASHED");
+ const claims=[];
+ if(binary)claims.push({claim_id:id(),investigation_id:selected,workflow_id:workflowId,statement:"A binary artifact was received by this investigation.",evidence_ids:[binary.artifact_id],claim_type:"INTAKE_FACT",created_at:created});
+ if(input)claims.push({claim_id:id(),investigation_id:selected,workflow_id:workflowId,statement:"An input artifact was received by this investigation.",evidence_ids:[input.artifact_id],claim_type:"INTAKE_FACT",created_at:created});
+ for(const f of facts)claims.push({claim_id:id(),investigation_id:selected,workflow_id:workflowId,statement:"A parser/intake fact record exists: "+f.fact_type+".",evidence_ids:[f.evidence_id],claim_type:"RECORDED_FACT",created_at:created});
+ if(crashed.length)claims.push({claim_id:id(),investigation_id:selected,workflow_id:workflowId,statement:"At least one imported worker run records CRASHED status.",evidence_ids:crashed.map(x=>x.run_id),claim_type:"RUN_OBSERVATION",created_at:created});
+ const available=new Set([...arts.map(x=>x.artifact_id),...facts.map(x=>x.evidence_id),...runs.map(x=>x.run_id)]);
+ const adjudicated=claims.map(c=>{const missing=c.evidence_ids.filter(x=>!available.has(x));return{...c,verdict:missing.length?"INCONCLUSIVE":"VERIFIED",missing_evidence_ids:missing,adjudication_scope:"Existence/linkage of referenced local records only; not semantic correctness or root cause."};});
+ const observations=[
+  {agent_id:"tester-01",agent_name:"AI Tester 01",role:"Input & crash scenario",task:"Check intake readiness and identify whether a test input is available.",result:input?"Input artifact is present; this is intake readiness only, not proof of execution.":"No input artifact is attached; input-driven test execution is not testable.",status:input?"READY":"BLOCKED",assigned_to:assigned("tester"),evidence_ids:input?[input.artifact_id]:[]},
+  {agent_id:"tester-02",agent_name:"AI Tester 02",role:"Repeatability & controls",task:"Check whether repeated worker-run records exist for comparison.",result:runs.length>=2?"Multiple imported run records are available for comparison.":"Fewer than two imported runs; repeatability cannot be assessed.",status:runs.length>=2?"READY":"WAITING",assigned_to:assigned("tester"),evidence_ids:runs.map(x=>x.run_id)},
+  {agent_id:"analyzer-01",agent_name:"AI Analyzer 01",role:"Binary & structure",task:"Summarize recorded parser facts without inferring program behavior.",result:facts.length?facts.map(x=>x.fact_type).join(", "):"No parser facts are available.",status:facts.length?"COMPLETED":"WAITING",assigned_to:assigned("debugger"),evidence_ids:facts.map(x=>x.evidence_id)},
+  {agent_id:"analyzer-02",agent_name:"AI Analyzer 02",role:"Claim & evidence mapping",task:"Create narrowly scoped claims and link each to stored evidence identifiers.",result:adjudicated.length+" claim(s) mapped; "+adjudicated.filter(x=>x.verdict==="VERIFIED").length+" have existing evidence references.",status:adjudicated.length?"COMPLETED":"WAITING",assigned_to:assigned("reverse"),evidence_ids:adjudicated.flatMap(x=>x.evidence_ids)},
+  {agent_id:"verifier-01",agent_name:"Evidence Verifier",role:"Independent integrity gate",task:"Check that every claim's referenced record exists in this investigation.",result:adjudicated.length?adjudicated.map(x=>x.verdict).join(" · "):"No evidence-backed claims; verdict NOT_TESTABLE.",status:adjudicated.length&&adjudicated.every(x=>x.verdict==="VERIFIED")?"VERIFIED":adjudicated.length?"INCONCLUSIVE":"NOT_TESTABLE",assigned_to:assigned("lead"),evidence_ids:adjudicated.flatMap(x=>x.evidence_ids)}
  ];
- const records=agents.map(a=>({store:"observations",value:{observation_id:id(),investigation_id:selected,agent_id:a.id,agent_name:a.name,role:a.role,task:a.task,result:a.result,status:a.status,mode:"DETERMINISTIC_PROTOTYPE_RULES",created_at:now()}}));
+ const verdict=adjudicated.length===0?"NOT_TESTABLE":adjudicated.some(x=>x.verdict!=="VERIFIED")?"INCONCLUSIVE":"VERIFIED";
+ const records=observations.map(a=>({store:"observations",value:{observation_id:id(),workflow_id:workflowId,investigation_id:selected,...a,mode:"DETERMINISTIC_PROTOTYPE_RULES",created_at:created}}));
+ for(const c of adjudicated)records.push({store:"claims",value:c});
+ records.push({store:"verifications",value:{verification_id:id(),investigation_id:selected,workflow_id:workflowId,verdict,reasons:adjudicated.length?adjudicated.map(x=>x.verdict+": "+x.statement):["No claims could be tested because no supporting records were available."],scope:"Checks existence and linkage of local evidence records only. Does not prove execution integrity, isolation, semantic correctness or root cause.",checked_at:created,mode:"DETERMINISTIC_PROTOTYPE_RULES"}});
  await putMany(records);
- $("#agentBoard").innerHTML=agents.map(a=>'<article class="agent-card"><div><b>'+esc(a.name)+'</b><span class="agent-status">'+esc(a.status)+'</span></div><small>'+esc(a.role)+'</small><p>'+esc(a.task)+'</p><p class="agent-result">'+esc(a.result)+'</p><small>Mode: deterministic prototype rules</small></article>').join("");
+ await renderAgentHistory();
  await renderVisualizer();
+ $("#evidenceView").innerHTML="<b>Workflow verdict: "+esc(verdict)+"</b><p>"+esc(adjudicated.length+" claims checked. This verdict covers record linkage only; it is not the manifest-integrity ACCEPT verdict.")+"</p><pre>"+esc(JSON.stringify(adjudicated,null,2))+"</pre>";
 };
