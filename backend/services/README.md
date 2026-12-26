@@ -1,7 +1,7 @@
 # Backend domain services
 
 These TypeScript modules are deterministic domain logic, separated from cloud
-provisioning so they can be unit-tested without AWS credentials.
+provisioning so they can be unit-tested without cloud-provider credentials.
 
 - `agent-orchestrator.ts`: produces the fixed MVP plan of two Tester tasks,
   two Analyzer tasks and one Evidence Verifier task. The verifier is blocked
