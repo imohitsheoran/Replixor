@@ -5,11 +5,15 @@
   "scripts": {
     "sandbox": "ampx sandbox",
     "deploy": "ampx pipeline-deploy",
-    "generate:outputs": "ampx generate outputs --format json --out-dir ../frontend"
+    "generate:outputs": "ampx generate outputs --format json --out-dir ../frontend",
+    "test:domain": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@aws-amplify/backend": "^1.16.1",
     "@aws-amplify/backend-cli": "^1.4.0",
+    "@types/node": "^22.15.30",
+    "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }
 }
