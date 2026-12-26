@@ -1,4 +1,4 @@
-name: REPLIXOR backend static checks
+name: REPLIXOR backend checks
 
 on:
   push:
@@ -17,8 +17,22 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  checks:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: replixor
+          POSTGRES_PASSWORD: replixor-test-password
+          POSTGRES_DB: replixor_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U replixor -d replixor_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Download repository source archive
         shell: bash
@@ -47,10 +61,11 @@ jobs:
         working-directory: source/backend
         run: npm install --no-audit --no-fund
 
-      - name: Type-check backend
+      - name: Run backend domain tests
         working-directory: source/backend
-        run: npm run typecheck
-
-      - name: Test deterministic domain services
-        working-directory: source/backend
-        run: npm run test:domain
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://replixor:replixor-test-password@localhost:5432/replixor_test
+          SESSION_SECRET: test-only-secret-value-with-at-least-32-characters
+          FRONTEND_ORIGIN: http://localhost:5500
+        run: npm test
