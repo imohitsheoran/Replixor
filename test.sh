@@ -70,8 +70,9 @@ grep -q 'CLAIMED_LOCATION_NOT_VERIFIED_CORE_DUMP_UNAVAILABLE' build/location-rep
 grep -q '"verdict":"INCONCLUSIVE"' build/location-report.json
 
 
-# Browser workspace module syntax checks (no browser execution in CI).
+# Adapter syntax and browser workspace module syntax checks (no browser execution in CI).
 if command -v node >/dev/null 2>&1; then
+  python3 -m py_compile tools/run_app_job.py
   node --check app/js/db.js
   node --check app/js/core.js
   node --check app/js/main.js
