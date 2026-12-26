@@ -54,3 +54,9 @@ cc -g -O0 fixtures/order.c -o build/order
 python3 tracer/trace.py --binary build/order --good-input build/order-good.input --bad-input build/order-bad.input --output build/order-trace.json
 grep -q 'instrumented_source_fixture' build/order-trace.json
 grep -q 'Discount' build/order-trace.json
+
+# A claimed crash location is not VERIFIED until runtime location evidence exists.
+sed '/^timeout_ms=/a site_offset=0x999999' build/claim.txt > build/location-claim.txt
+./build/rxcheck --claim build/location-claim.txt --report build/location-report.json || true
+grep -q 'CLAIMED_LOCATION_NOT_VERIFIED_CORE_DUMP_UNAVAILABLE' build/location-report.json
+grep -q '"verdict":"INCONCLUSIVE"' build/location-report.json
