@@ -1,28 +1,51 @@
 # REPLIXOR
 
-REPLIXOR is being rebuilt from a clean repository as an evidence-first software investigation platform.
+REPLIXOR is an evidence-first software investigation platform. The current repository contains the browser frontend prototype and the initial architecture/contracts scaffold.
 
-## Initial engineering direction
+## Frontend
+
+The static application is in `frontend/` and uses only HTML, CSS and plain JavaScript. The visual system uses forest green, soft sage and hot pink on a light canvas.
+
+The current UI includes:
+- Workspace overview and investigation navigation.
+- Single-file investigation intake and local preview metadata.
+- Focused investigation views for data flow, entity relationships, execution workflow, failure/crash mapping, claims and evidence.
+- Evidence library, team/roles and reports views.
+
+**Important:** this is currently a frontend prototype. File selection reads local file metadata only; it does not upload, execute, parse or analyze the selected binary. Drafts are held in browser memory and are not persisted. Diagrams and verdicts must come from real engine output and are not fabricated.
+
+## GitHub Pages deployment
+
+A GitHub Actions workflow at `.github/workflows/pages.yml` validates the static frontend, packages `frontend/` and deploys it to GitHub Pages whenever frontend files are pushed to `main`. It can also be started manually from the Actions tab.
+
+One-time repository setting:
+1. Open **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open **Actions** and monitor **Deploy REPLIXOR frontend to GitHub Pages**.
+
+After a successful run, GitHub Pages publishes the site at:
+
+`https://imohitsheoran.github.io/Replixor/`
+
+If the repository Pages source is not set to **GitHub Actions**, the deployment job may be blocked until that setting is changed.
+
+## Engineering direction
 
 - **Frontend:** HTML, CSS and plain JavaScript.
-- **Cloud platform:** AWS Amplify for hosting and supported serverless backend capabilities.
-- **Core investigation logic:** C, designed for predictable memory and CPU usage.
-- **Shared contracts:** Small, versioned JSON schemas and binary formats where appropriate.
-- **Evidence:** Every observation and claim must preserve provenance. A crash observation must not be presented as a confirmed root cause without sufficient evidence.
+- **Core investigation logic:** C.
+- **Shared contracts:** small, versioned JSON schemas and binary formats.
+- **Evidence:** every observation and claim must preserve provenance. A crash observation must not be presented as a confirmed root cause without sufficient evidence.
+- **Execution safety:** untrusted binaries must not execute inside ordinary serverless request handlers. A separately isolated execution boundary is required before live binary execution is enabled.
 
 ## Repository layout
 
 - `frontend/` — browser application.
-- `backend/` — Amplify configuration, API-facing functions and data access.
+- `backend/` — future API, identity and data-access foundation.
 - `engines/` — C-based investigation engines.
-- `shared/` — contracts and shared protocol definitions.
+- `shared/` — schemas and protocol definitions.
 - `docs/` — architecture and engineering decisions.
-- `tests/` — native C and contract tests.
+- `tests/` — native and contract tests.
 
-## Runtime boundary
+## Current implementation boundary
 
-Amplify serverless functions have finite execution, memory and payload limits. C engines will be designed as small, bounded-work components and integrated only through supported runtimes. Heavy or untrusted binary execution must remain disabled until a properly isolated execution boundary is implemented and validated.
-
-## Current status
-
-This commit establishes the initial directory scaffold only. It does not claim that authentication, APIs, databases, investigation engines or deployment are implemented.
+GitHub Pages hosts the static frontend only. It does not provide company authentication, tenant isolation, persistent investigations, binary analysis, evidence storage, AI agents, or secure execution workers. Those require backend services and validated security boundaries.
