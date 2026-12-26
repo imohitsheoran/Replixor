@@ -63,3 +63,13 @@ sed '/^timeout_ms=/a site_offset=0x999999' build/claim.txt > build/location-clai
 ./build/rxcheck --claim build/location-claim.txt --report build/location-report.json || true
 grep -q 'CLAIMED_LOCATION_NOT_VERIFIED_CORE_DUMP_UNAVAILABLE' build/location-report.json
 grep -q '"verdict":"INCONCLUSIVE"' build/location-report.json
+
+
+# Browser workspace module syntax checks (no browser execution in CI).
+if command -v node >/dev/null 2>&1; then
+  node --check app/js/db.js
+  node --check app/js/core.js
+  node --check app/js/main.js
+else
+  echo "Node.js unavailable; browser module syntax checks skipped." >&2
+fi
