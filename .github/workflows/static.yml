@@ -1,59 +1,24 @@
-# Deploy static content to GitHub Pages. This repository uses SHA-256 Git
-# object IDs; download the source archive instead of using actions/checkout,
-# whose current initialization path expects SHA-1 repositories.
-name: Deploy static content to Pages
+name: REPLIXOR CI
 
 on:
   push:
+    branches: ["main"]
+  pull_request:
     branches: ["main"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "replixor-pages-deploy"
-  cancel-in-progress: false
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Download main branch source
+      - name: Download repository source
         run: |
           curl --fail --location --retry 3 \
-            https://codeload.github.com/imohitsheoran/Replixor/tar.gz/refs/heads/main \
+            https://codeload.github.com/imohitsheoran/Replixor/tar.gz/${{ github.sha }} \
             --output source.tar.gz
           tar -xzf source.tar.gz --strip-components=1
-      - name: Build and run local crash-claim tests
+      - name: Run native, parser and workspace contract tests
         run: bash ./test.sh
-
-  deploy:
-    needs: test
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download main branch source
-        run: |
-          curl --fail --location --retry 3 \
-            https://codeload.github.com/imohitsheoran/Replixor/tar.gz/refs/heads/main \
-            --output source.tar.gz
-          tar -xzf source.tar.gz --strip-components=1
-      - name: Build browser ELF/PE parser (WebAssembly)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y emscripten
-          emcc bininspect.c -O2 -std=c11 -s MODULARIZE=1 -s EXPORT_NAME=createBininspect -s EXPORT_ES6=1 -s ENVIRONMENT=web -s FORCE_FILESYSTEM=1 -s EXPORTED_FUNCTIONS=_replixor_inspect_file,_malloc,_free -s EXPORTED_RUNTIME_METHODS=FS,stringToUTF8 -s EXIT_RUNTIME=1 -s ALLOW_MEMORY_GROWTH=1 -o app/bininspect.js
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
