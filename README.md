@@ -4,7 +4,7 @@ Beyond Failure. Into Evidence.
 
 ## Prototype scope
 
-The first release is a narrow local Linux x86-64 ELF crash-claim checker. It records artifact hashes, repeats a supplied input, performs empty/zero-byte control runs, and writes a JSON report. The deterministic C checker alone issues verdicts.
+The first release is a narrow local Linux x86-64 ELF crash-claim checker. It records artifact hashes, repeats a supplied input, performs empty/zero-byte control runs, and writes a JSON report. The deterministic C checker alone issues verdicts. The browser only prepares claims and displays imported files.
 
 ## Build (Linux)
 
@@ -38,11 +38,20 @@ A matching signal is not proof of root cause.
 
 There is no secure sandbox. Only execute programs you own or are explicitly authorized to run, on a disposable development machine. The child runs with the same user permissions as rxcheck. Timeout is not a security boundary. Do not run customer binaries or untrusted programs.
 
+## Current additional capabilities
+
+- `tracer/trace.py` creates source-instrumented good/bad traces for the demonstration `fixtures/order.c` only. It is not a general-purpose GDB tracer.
+- The visualizer imports `replixor.trace.v1` JSON and escapes imported labels before rendering.
+- Fix check compares two imported `replixor.report.v1` files; it does not execute the candidate build.
+- Report screen can export an imported report as standalone HTML.
+- Existing report paths are opened exclusively; rxcheck refuses to overwrite them.
+- A claimed crash location is forced to `INCONCLUSIVE` until runtime location evidence is implemented.
+
 ## Known limitations
 
 - Linux/POSIX only; target is Linux x86-64 ELF.
-- No disposable VM, network isolation, resource limits, or hostile-binary containment.
-- No core dump parsing or crash instruction-location extraction.
+- No disposable VM, network isolation, or hostile-binary containment. Do not run unknown/customer binaries.
+- Core dump parsing and crash instruction-location extraction are not yet integrated; claimed locations cannot receive VERIFIED.
 - No argv or environment-variable support.
 - Hashing depends on the sha256sum utility.
 - Empty and zero-byte controls are basic checks, not exhaustive input minimization.
@@ -60,3 +69,15 @@ There is no secure sandbox. Only execute programs you own or are explicitly auth
 7. Report: preserve report JSON and limitations.
 
 Future AI may suggest questions or experiments, but must never write evidence or issue verdicts. A future execution VM must not write directly to the evidence store. Old reports must never be silently overwritten.
+
+
+## Demonstration trace
+
+Build the instrumented order fixture and generate real good/bad source traces:
+
+    cc -g -O0 fixtures/order.c -o build/order
+    printf 'G\\n' > build/good.input
+    printf 'B\\n' > build/bad.input
+    python3 tracer/trace.py --binary build/order --good-input build/good.input --bad-input build/bad.input --output trace.json
+
+Import `trace.json` in `visualizer.html`. The trace is source instrumentation from the demonstration fixture, not a general binary trace.
