@@ -36,3 +36,13 @@ if ./build/rxcheck --claim build/bad-hash.txt --report build/should-not-exist.js
   echo "Expected mismatched hash to be rejected" >&2; exit 1
 fi
 echo "All rxcheck smoke tests passed."
+
+# Malformed claim hashes must never be silently ignored.
+sed 's/^binary_sha256=.*/binary_sha256=1234/' build/claim.txt > build/malformed-hash.txt
+if ./build/rxcheck --claim build/malformed-hash.txt --report build/malformed-report.json; then
+  echo "Expected malformed hash to be rejected" >&2; exit 1
+fi
+# Existing reports must never be overwritten.
+if ./build/rxcheck --binary "$PWD/build/crash" --input "$PWD/build/crash.input" --signal SIGSEGV --runs 1 --report build/claim-report.json; then
+  echo "Expected existing report path to be protected" >&2; exit 1
+fi
