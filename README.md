@@ -81,3 +81,20 @@ Build the instrumented order fixture and generate real good/bad source traces:
     python3 tracer/trace.py --binary build/order --good-input build/good.input --bad-input build/bad.input --output trace.json
 
 Import `trace.json` in `visualizer.html`. The trace is source instrumentation from the demonstration fixture, not a general binary trace.
+
+
+## Local-first investigation workspace (new foundation)
+
+Open [app/index.html](app/index.html) or visit the deployed [Investigation Workspace](https://imohitsheoran.github.io/Replixor/app/). This workspace adds browser-local project and investigation records (IndexedDB), binary/input hashing, initial signature detection, a job handoff JSON, worker-result binding checks, and explicit evidence/claim limitations.
+
+### Current status and boundaries
+
+- The workspace stores projects, investigations, artifacts, parser facts, jobs, runs and verification records in IndexedDB.
+- Intake stores the selected binary as a Blob locally and records its SHA-256. The current browser-side detector is **signature-level intake only**, not the required C/WASM ELF/PE structural parser.
+- Job export is a handoff manifest. It does not launch a native process.
+- Result import checks schema, job ID and binary/input/config hash bindings.
+- The current evidence action deliberately returns INCONCLUSIVE until a complete manifest-backed evidence bundle is available. It does not manufacture ACCEPT.
+- The native C runner remains restricted to reviewed demo fixtures. Do not execute arbitrary uploaded/customer binaries.
+- The full P0/P1 completion gate remains open: full C/WASM parser, native worker job contract integration, complete portable bundle verifier, complete replay/comparison, UI persistence/export-restore tests and end-to-end acceptance suite.
+
+The older `web/` page remains the rxcheck claim-preparation/report-import interface. The new `app/` path is the local-first workspace foundation; it must not be described as a completed full investigation engine yet.
