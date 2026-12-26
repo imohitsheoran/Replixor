@@ -116,3 +116,25 @@ It validates ELF identification/header and program/section table ranges, checks 
 ## Linux x86-64 core dump inspector (new)
 
 `coreinspect.c` reads bounded ELF64 core `PT_NOTE` records and extracts the first `NT_PRSTATUS` saved signal, PID and RIP. Build with `cc -std=c11 -Wall -Wextra -Werror -O2 coreinspect.c -o coreinspect`; run `./coreinspect core.dump`. Synthetic valid, truncated and unknown-file tests run from `tests/coreinspect_test.py` in CI. This is read-only structural evidence, not a root-cause analyzer; it currently supports little-endian Linux x86-64 ELF core files only. See [docs/CORE_INSPECTOR.md](docs/CORE_INSPECTOR.md).
+
+
+## Browser investigation workspace
+
+Open [the REPLIXOR workspace](https://imohitsheoran.github.io/Replixor/app/) on a modern browser. It is a local-first prototype: projects, investigations, artifact metadata and uploaded file Blobs are stored in IndexedDB in that browser.
+
+The workspace currently demonstrates:
+- Binary and optional input intake with SHA-256 binding and signature-level format detection.
+- Local C/WASM structural inspection for supported ELF and PE formats.
+- Explicit job-manifest export and validated import of a separate Linux worker result.
+- Five deterministic prototype roles (two testers, two analyzers and one evidence verifier). These are rule-based workflow actors, not live LLM agents.
+- Evidence-bundle manifest checks for safe paths, file presence, sizes and SHA-256 integrity.
+- An investigation visualizer showing saved artifacts, parser facts, imported runs and verifier events.
+- JSON investigation report export. Raw binary/input Blob bytes are intentionally excluded from the report.
+
+## Environment and execution boundary
+
+The selected OS and architecture are investigation metadata only. The browser does not provision a VM, container or faithful copy of a company's development environment. The current native worker is Linux/POSIX-specific; Windows is static-analysis-only in this prototype. GitHub Pages cannot execute uploaded native binaries. The worker handoff is explicit and limited to allow-listed demonstration fixtures.
+
+## Assurance interpretation
+
+A verifier `ACCEPT` means only that all manifest-listed evidence files were present and matched their declared sizes and SHA-256 hashes. It does not prove that a worker was isolated, that a test passed, that an environment was faithfully reproduced, or that a root-cause claim is true. Test status and evidence integrity must remain separate.
