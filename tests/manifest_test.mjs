@@ -44,14 +44,25 @@ assert.equal(r.verdict,"INCONCLUSIVE");
 assert.ok(r.reasons.includes("UNSUPPORTED_SCHEMA"));
 
 
-const expected = {investigation_id:"case-1",binary_sha256:"a".repeat(64),input_sha256:"b".repeat(64)};
-const bound = {...valid,binding:expected};
-r = await verifyManifest(bound,{"logs/run.txt":payload},expected);
+const binaryFile = new Blob(["binary fixture"]);
+const inputFile = new Blob(["input fixture"]);
+const hashOf = async file => [...new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const expected = {investigation_id:"case-1",binary_sha256:await hashOf(binaryFile),input_sha256:await hashOf(inputFile)};
+const bound = {schema_version:"1.0",binding:expected,artifacts:[
+  {path:"logs/run.txt",size_bytes:payload.size,sha256:hash},
+  {path:"program.bin",size_bytes:binaryFile.size,sha256:expected.binary_sha256},
+  {path:"crash.input",size_bytes:inputFile.size,sha256:expected.input_sha256}
+]};
+const boundFiles = {"logs/run.txt":payload,"program.bin":binaryFile,"crash.input":inputFile};
+r = await verifyManifest(bound,boundFiles,expected);
 assert.equal(r.verdict,"ACCEPT");
 r = await verifyManifest(valid,{"logs/run.txt":payload},expected);
 assert.equal(r.verdict,"REJECT");
 assert.ok(r.reasons.includes("CASE_BINDING_MISSING_OR_MISMATCH"));
-r = await verifyManifest({...bound,binding:{...expected,binary_sha256:"c".repeat(64)}},{"logs/run.txt":payload},expected);
+r = await verifyManifest({...bound,artifacts:bound.artifacts.filter(a=>a.path!=="crash.input")},boundFiles,expected);
+assert.equal(r.verdict,"REJECT");
+assert.ok(r.reasons.includes("REQUIRED_INPUT_ARTIFACT_MISSING"));
+r = await verifyManifest({...bound,binding:{...expected,binary_sha256:"c".repeat(64)}},boundFiles,expected);
 assert.equal(r.verdict,"REJECT");
 assert.ok(r.reasons.includes("BINARY_BINDING_MISSING_OR_MISMATCH"));
 
