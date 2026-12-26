@@ -1,0 +1,8 @@
+const showFile=(inputId,helpId,label)=>{const input=document.getElementById(inputId),help=document.getElementById(helpId);if(!input||!help)return;input.addEventListener("change",()=>{const f=input.files?.[0];help.textContent=f?label+": "+f.name+" · "+(f.size<1024*1024?(f.size/1024).toFixed(1)+" KB":(f.size/1024/1024).toFixed(2)+" MB"):"No file selected";});};
+showFile("binary","binaryHelp","Selected program");
+showFile("input","inputHelp","Selected test input");
+const parserButton=document.getElementById("parseBinary");if(parserButton)parserButton.textContent="Inspect binary structure";
+const exportJob=document.getElementById("exportJob"),resultFile=document.getElementById("resultFile");
+if(exportJob&&resultFile){const parent=exportJob.parentElement;const details=document.createElement("details");details.className="advanced-settings developer-handoff";details.innerHTML="<summary>Developer handoff <span>Optional · not needed for normal use</span></summary><p class='hint'>This is an integration/testing path for developers. It requires a separate worker and does not run your program from this website.</p>";parent.insertBefore(details,exportJob);details.append(exportJob,parent.querySelector("label[for='resultFile']"),resultFile);const hint=parent.querySelector(".hint");if(hint)details.append(hint);}
+const agent=document.getElementById("agents"),team=document.getElementById("team");
+[agent,team].forEach(section=>{if(!section)return;const d=document.createElement("details");d.className="advanced-settings";const summary=document.createElement("summary");summary.textContent=section.id==="agents"?"Prototype agent workflow · Advanced":"Team roles · Advanced";d.append(summary,section.cloneNode(true));section.replaceWith(d);});
