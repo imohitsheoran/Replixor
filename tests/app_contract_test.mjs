@@ -9,7 +9,7 @@ const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(ids.length, new Set(ids).size, "HTML element IDs must be unique");
 
 const required = [
-  "createProject", "investigationForm", "projectSelect", "caseTitle",
+  "createProject", "memberForm", "memberName", "memberRole", "teamRoster", "envProfile", "investigationForm", "projectSelect", "caseTitle",
   "binary", "input", "os", "arch", "interface", "config",
   "caseSelect", "binaryFacts", "parseBinary", "exportReport",
   "environmentNote", "exportJob", "resultFile", "runAgents",
@@ -24,6 +24,9 @@ for (const id of new Set(referenced)) assert(ids.includes(id), `Application refe
 assert.match(html, /type="module" src="\.\/js\/main\.js"/, "Workspace must load its ES module entrypoint");
 assert.match(html, /id="agents"/, "Agent workflow section must exist");
 assert.match(html, /id="visualizer"/, "Evidence visualizer section must exist");
+assert.match(main, /team_members/, "Team roster must be persisted locally");
+assert.match(main, /demo_pin/, "Prototype member PIN must be generated");
+assert.match(db, /DB_VERSION=2/, "Database upgrade must add team member storage");
 assert.match(main, /DETERMINISTIC_PROTOTYPE_RULES/, "Agent outputs must be labelled as deterministic prototype rules");
 assert.match(main, /schema_version:"replixor\.investigation-report\.v1"/, "Investigation JSON export schema must be versioned");
 assert.match(main, /await renderAgentHistory\(\);await renderVisualizer\(\)/, "Selecting a case must restore agent history and visualizer");
