@@ -1,0 +1,17 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - echo "REPLIXOR static frontend - no package install required"
+    build:
+      commands:
+        - test -f frontend/index.html
+        - test -f frontend/css/app.css
+        - test -f frontend/js/app.js
+  artifacts:
+    baseDirectory: frontend
+    files:
+      - '**/*'
+  cache:
+    paths: []
