@@ -43,6 +43,11 @@ jobs:
             https://codeload.github.com/imohitsheoran/Replixor/tar.gz/refs/heads/main \
             --output source.tar.gz
           tar -xzf source.tar.gz --strip-components=1
+      - name: Build browser ELF/PE parser (WebAssembly)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y emscripten
+          emcc bininspect.c -O2 -std=c11 -s MODULARIZE=1 -s EXPORT_NAME=createBininspect -s ENVIRONMENT=web -s FORCE_FILESYSTEM=1 -s EXIT_RUNTIME=1 -s ALLOW_MEMORY_GROWTH=1 -o app/bininspect.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
