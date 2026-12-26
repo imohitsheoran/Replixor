@@ -254,30 +254,7 @@
             "maxLength": 1000
           }
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "claim_type": {
-                "const": "ROOT_CAUSE"
-              }
-            },
-            "required": [
-              "claim_type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "status": {
-                "not": {
-                  "const": "SUPPORTED"
-                }
-              }
-            }
-          }
-        }
-      ]
+      }
     }
   }
 }
