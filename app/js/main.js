@@ -24,7 +24,8 @@ $("#exportReport").onclick=async()=>{
  }
  download("replixor-investigation-"+selected+".json",report);
 };
-\ntry{await refresh();$("#storageStatus").textContent="IndexedDB ready · data stays in this browser";}catch(e){$("#storageStatus").textContent="Local storage unavailable: "+e.message;$("#storageStatus").classList.add("warning");}
+
+try{await refresh();$("#storageStatus").textContent="IndexedDB ready · data stays in this browser";}catch(e){$("#storageStatus").textContent="Local storage unavailable: "+e.message;$("#storageStatus").classList.add("warning");}
 
 async function renderVisualizer(){
  if(!selected)return;
