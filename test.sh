@@ -28,6 +28,10 @@ input=$PWD/build/crash.input
 binary_sha256=$BH
 input_sha256=$IH
 signal=SIGSEGV
+build=test-build
+os=Linux-x86_64
+command=./crash
+permission=authorized
 runs=2
 timeout_ms=3000
 EOF
