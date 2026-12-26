@@ -1,69 +1,107 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174A3C">
-<meta name="description" content="REPLIXOR — evidence-first software investigation and crash analysis.">
-<title>REPLIXOR — Software Investigation</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174A3C">
+<meta name="description" content="REPLIXOR — evidence-first binary crash investigation.">
+<title>REPLIXOR — Investigation Control Room</title>
 <link rel="stylesheet" href="./css/app.css"><script defer src="./js/app.js"></script>
 </head>
 <body>
 <div class="app-shell">
 <aside class="sidebar" id="sidebar">
-<a class="brand" href="#overview"><span class="brand-mark">R</span><span>REPLIXOR</span></a>
-<div class="workspace-switch"><span class="workspace-avatar">B</span><span><b>Bhavyansh Technology</b><small>Company workspace</small></span><span class="switch-chevron">⌄</span></div>
-<div class="workspace-label">WORKSPACE</div>
-<nav class="side-nav" aria-label="Main navigation">
-<button class="nav-link active" data-view="overview"><span>▦</span> Overview</button>
-<button class="nav-link" data-view="investigations"><span>⌕</span> Investigations</button>
-<button class="nav-link" data-view="evidence"><span>◈</span> Evidence library</button>
-<button class="nav-link" data-view="team"><span>♙</span> Team & roles</button>
-<button class="nav-link" data-view="reports"><span>▤</span> Reports</button>
-</nav>
-<div class="sidebar-bottom"><span class="status-dot"></span><div><strong>Prototype workspace</strong><small>Backend connection pending</small></div></div>
+  <a class="brand" href="#overview"><span class="brand-mark">R</span><span>REPLIXOR</span></a>
+  <div class="workspace-switch"><span class="workspace-avatar">B</span><span><b>Bhavyansh Technology</b><small>Company workspace</small></span><span class="switch-chevron">⌄</span></div>
+  <div class="workspace-label">WORKSPACE</div>
+  <nav class="side-nav" aria-label="Main navigation">
+    <button class="nav-link active" data-view="overview">▦ <span>Overview</span></button>
+    <button class="nav-link" data-view="projects">▣ <span>Projects</span></button>
+    <button class="nav-link" data-view="investigations">⌕ <span>Investigations</span></button>
+    <button class="nav-link" data-view="team">♙ <span>Team & roles</span></button>
+    <button class="nav-link" data-view="reports">▤ <span>Reports</span></button>
+  </nav>
+  <div class="sidebar-bottom"><i class="status-dot"></i><div><strong>Frontend preview</strong><small>Backend integration pending</small></div></div>
 </aside>
 <main class="main-content">
-<header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button><div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumb-current">Overview</b></div><div class="topbar-right"><span class="environment-chip">PREVIEW</span><button class="avatar" id="profile-button" aria-label="Profile">M</button></div></header>
+<header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button><div class="breadcrumb">REPLIXOR <span>/</span> <b id="breadcrumb-current">Overview</b></div><div class="topbar-right"><span class="environment-chip">PREVIEW MODE</span><button class="avatar" id="profile-button">M</button></div></header>
 
 <section class="view active-view" id="view-overview">
-<section class="welcome"><div class="welcome-content"><p class="eyebrow">EVIDENCE-FIRST SOFTWARE INVESTIGATION</p><h1>Understand what happened.<br><span>Prove what you found.</span></h1><p class="welcome-copy">One workspace to inspect a software build, connect its behaviour, trace failures and review the evidence behind every finding.</p><button class="primary-button" data-action="new-investigation">＋ Start investigation</button></div><div class="welcome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core">RX</div><i class="node node-a"></i><i class="node node-b"></i><i class="node node-c"></i></div></section>
-<div class="section-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Investigation overview</h2></div><span class="quiet-note">Workspace summary</span></div>
-<section class="metric-grid">
-<article class="metric-card"><div class="metric-top"><span>Investigations</span><span class="metric-icon">⌕</span></div><strong id="metric-investigations">0</strong><small>Created in this preview</small></article>
-<article class="metric-card"><div class="metric-top"><span>Selected binaries</span><span class="metric-icon">▣</span></div><strong id="metric-binaries">0</strong><small>Files selected locally</small></article>
-<article class="metric-card"><div class="metric-top"><span>Evidence records</span><span class="metric-icon">◈</span></div><strong>—</strong><small>Engine not connected</small></article>
-<article class="metric-card"><div class="metric-top"><span>Verified claims</span><span class="metric-icon">✓</span></div><strong>—</strong><small>Verifier not connected</small></article>
+  <section class="welcome"><div class="welcome-content"><p class="eyebrow">BINARY CRASH INVESTIGATION</p><h1>From crash to<br><span>verifiable evidence.</span></h1><p class="welcome-copy">Investigate one software target at a time. Reproduce failures, map observed behaviour and review every claim against traceable evidence.</p><button class="primary-button" data-action="new-investigation">＋ Start investigation</button></div><div class="welcome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core">RX</div><i class="node node-a"></i><i class="node node-b"></i><i class="node node-c"></i></div></section>
+  <div class="section-heading"><div><p class="eyebrow">COMPANY WORKSPACE</p><h2>Investigation overview</h2></div><span class="quiet-note">MVP · Linux x86-64 ELF focus</span></div>
+  <section class="metric-grid">
+    <article class="metric-card"><span>Projects</span><strong id="metric-projects">0</strong><small>Local preview records</small></article>
+    <article class="metric-card"><span>Investigations</span><strong id="metric-investigations">0</strong><small>Created in this preview</small></article>
+    <article class="metric-card"><span>Agent tasks planned</span><strong id="metric-agents">0</strong><small>2 testers · 2 analyzers · 1 verifier</small></article>
+    <article class="metric-card"><span>Verified claims</span><strong>—</strong><small>Awaiting evidence engine</small></article>
+  </section>
+  <section class="content-grid">
+    <article class="panel"><div class="panel-heading"><div><p class="eyebrow">ACTIVE WORK</p><h3>Recent investigations</h3></div><button class="small-link" data-view-link="investigations">View all →</button></div><div class="empty-state" id="recent-empty"><div class="empty-icon">⌕</div><strong>No investigations yet</strong><p>Create a project and select one executable to begin.</p><button class="text-button" data-action="new-investigation">Start first investigation →</button></div><div id="recent-list" class="recent-list"></div></article>
+    <article class="panel"><div class="panel-heading"><div><p class="eyebrow">INVESTIGATION STANDARD</p><h3>Proof before conclusion</h3></div><span class="shield">◈</span></div><ul class="principle-list"><li><span class="check">✓</span><div><b>One target per investigation</b><small>Keep binary, crash input and environment bound together.</small></div></li><li><span class="check">✓</span><div><b>Independent review</b><small>Verifier reviews evidence, not just agent opinions.</small></div></li><li><span class="check">✓</span><div><b>No invented findings</b><small>Unknown crash location remains unknown until observed.</small></div></li></ul></article>
+  </section>
 </section>
-<section class="content-grid"><article class="panel recent-panel"><div class="panel-heading"><div><p class="eyebrow">ACTIVITY</p><h3>Recent investigations</h3></div><button class="small-link" data-view-link="investigations">View all →</button></div><div class="empty-state" id="recent-empty"><div class="empty-icon">⌕</div><strong>No investigations yet</strong><p>Start with one software file. Its analysis workspace will be focused on that file.</p><button class="text-button" data-action="new-investigation">Create first investigation →</button></div><div class="recent-list" id="recent-list"></div></article>
-<article class="panel principles-panel"><div class="panel-heading"><div><p class="eyebrow">TRUST MODEL</p><h3>Evidence before verdict</h3></div><span class="shield">◈</span></div><ul class="principle-list"><li><span class="check">✓</span><div><strong>One selected software file</strong><small>Keep the investigation focused on one target.</small></div></li><li><span class="check">✓</span><div><strong>Traceable observations</strong><small>Every fact must retain its source and provenance.</small></div></li><li><span class="check">✓</span><div><strong>Honest conclusions</strong><small>A crash is not automatically a confirmed root cause.</small></div></li></ul></article></section>
+
+<section class="view" id="view-projects">
+  <div class="page-heading"><div><p class="eyebrow">COMPANY WORKSPACE</p><h1>Projects</h1><p>Group investigations by product, release or software component.</p></div><button class="primary-button" id="new-project">＋ New project</button></div>
+  <div class="panel"><div class="panel-heading"><div><p class="eyebrow">PROJECT SPACE</p><h3>Your projects</h3></div></div><div id="project-list" class="empty-large"><div class="empty-icon">▣</div><h3>No projects created</h3><p>Create a project before starting a formal investigation.</p></div></div>
 </section>
 
 <section class="view" id="view-investigations">
-<div class="page-heading"><div><p class="eyebrow">SOFTWARE INVESTIGATION</p><h1>Investigations</h1><p>Each investigation focuses on one selected software file and its behaviour.</p></div><button class="primary-button" data-action="new-investigation">＋ New investigation</button></div>
-<div class="investigation-layout"><div class="panel intake-panel"><div class="panel-heading"><div><p class="eyebrow">NEW INVESTIGATION</p><h3>Select one software file</h3></div><span class="step-chip">STEP 01</span></div>
-<label class="file-drop" for="binary-file"><input id="binary-file" type="file" accept=".elf,.so,.bin,.exe,.dll,.out,.dylib,.macho,application/octet-stream"><span class="upload-symbol">↑</span><strong>Choose a software file</strong><small>One file per investigation · ELF, PE, Mach-O or binary</small><span class="browse-button">Browse file</span></label>
-<div class="selected-file hidden" id="selected-file"><span class="file-symbol">▣</span><div class="file-details"><strong id="file-name">No file selected</strong><small id="file-meta">—</small></div><button class="remove-file" id="remove-file" aria-label="Remove selected file">×</button></div>
-<div class="form-row"><label for="investigation-name">Investigation name</label><input id="investigation-name" maxlength="90" placeholder="e.g. Release 2.4 crash investigation"></div>
-<div class="form-row"><label for="investigation-notes">What should be investigated? <span>Optional</span></label><textarea id="investigation-notes" rows="3" maxlength="500" placeholder="Describe the failure, expected behaviour or context..."></textarea></div>
-<div class="intake-actions"><span class="local-note">File stays in this browser preview.</span><button class="primary-button" id="create-investigation">Create workspace →</button></div>
-</div><aside class="panel intake-info"><p class="eyebrow">WHAT YOU WILL SEE</p><h3>A complete view of one selected file</h3><div class="preview-list"><div><span>01</span><section><b>Data flow diagram</b><small>How components and data paths connect.</small></section></div><div><span>02</span><section><b>Entity relationship diagram</b><small>Entities, relationships and structures.</small></section></div><div><span>03</span><section><b>Execution workflow</b><small>Process stages and decision paths.</small></section></div><div><span>04</span><section><b>Failure & crash map</b><small>Where a failure is observed and what evidence supports it.</small></section></div></div><p class="disclaimer">Diagrams are populated from real engine output only. Until the analysis engine is connected, this preview will not invent findings.</p></aside></div>
-<div class="panel investigation-list-panel"><div class="panel-heading"><div><p class="eyebrow">WORKSPACE HISTORY</p><h3>Your investigations</h3></div><span class="subtle-label">THIS BROWSER PREVIEW</span></div><div id="investigation-list" class="empty-inline">No investigation has been created in this preview.</div></div>
+  <div class="page-heading"><div><p class="eyebrow">INVESTIGATION PIPELINE</p><h1>New investigation</h1><p>Choose one target binary, attach the failure input and define its execution environment.</p></div></div>
+  <div class="intake-layout">
+    <section class="panel intake-panel">
+      <div class="step-heading"><span class="step-number">01</span><div><h3>Target software</h3><p>Select exactly one executable for this investigation.</p></div></div>
+      <label class="file-drop" for="binary-file"><input id="binary-file" type="file" accept=".elf,.so,.bin,.out,application/octet-stream"><span class="upload-symbol">↑</span><b>Choose target executable</b><small>Linux ELF x86-64 is the MVP target · one file only</small><span class="browse-button">Browse target</span></label>
+      <div class="selected-file hidden" id="selected-file"><span class="file-symbol">▣</span><div class="file-details"><b id="file-name">—</b><small id="file-meta">—</small></div><button class="remove-file" id="remove-file" aria-label="Remove target">×</button></div>
+      <div class="step-heading step-gap"><span class="step-number">02</span><div><h3>Crash input & context</h3><p>Attach the crash artifact or reproduction input supplied by your test/fuzzing pipeline.</p></div></div>
+      <label class="secondary-drop" for="crash-file"><input id="crash-file" type="file"><span>＋</span><b id="crash-file-label">Attach crash input / core dump / log (optional)</b></label>
+      <div class="form-grid">
+        <label class="form-row">Project<select id="project-select"><option value="">Select project</option></select></label>
+        <label class="form-row">Investigation name<input id="investigation-name" maxlength="100" placeholder="e.g. Release 2.4 crash"></label>
+      </div>
+      <label class="form-row">Failure description<textarea id="investigation-notes" rows="3" maxlength="1000" placeholder="What failed? Expected behaviour, observed symptom, fuzzing/CI source..."></textarea></label>
+      <div class="step-heading step-gap"><span class="step-number">03</span><div><h3>Execution environment</h3><p>Environment details become part of the reproducibility manifest.</p></div></div>
+      <div class="form-grid">
+        <label class="form-row">Operating system<select id="os-select"><option value="Linux">Linux</option><option value="Windows">Windows (future)</option><option value="macOS">macOS (future)</option></select></label>
+        <label class="form-row">Architecture<select id="arch-select"><option value="x86_64">x86-64</option><option value="x86">x86 (future)</option><option value="aarch64">ARM64 (future)</option></select></label>
+        <label class="form-row">Environment profile<select id="env-profile"><option value="isolated-linux">Isolated Linux worker (planned)</option><option value="container">Container (planned)</option><option value="vm">Virtual machine (planned)</option></select></label>
+        <label class="form-row">Runtime notes<input id="runtime-notes" placeholder="Compiler, libc, dependencies (if known)"></label>
+      </div>
+      <div class="intake-actions"><span class="local-note">Preview only · files are not uploaded or executed.</span><button class="primary-button" id="create-investigation">Create investigation →</button></div>
+    </section>
+    <aside class="panel intake-side">
+      <p class="eyebrow">WHAT REPLIXOR WILL DO</p><h3>One target. One evidence trail.</h3>
+      <ol class="pipeline-list"><li><b>Ingest & fingerprint</b><small>Validate format, size, hash and target metadata.</small></li><li><b>Reproduce the failure</b><small>Run only in a separately isolated execution worker.</small></li><li><b>Analyse observed behaviour</b><small>Build facts, memory/crash location and diagrams from evidence.</small></li><li><b>Verify claims independently</b><small>Check provenance, integrity and evidence sufficiency.</small></li><li><b>Generate report</b><small>Present supported findings and explicit limitations.</small></li></ol>
+      <p class="disclaimer">No binary is executed in this browser preview. No crash, memory address, diagram or root cause is fabricated.</p>
+    </aside>
+  </div>
 </section>
 
 <section class="view" id="view-workspace">
-<div class="page-heading"><div><p class="eyebrow">INVESTIGATION WORKSPACE</p><h1 id="workspace-title">Selected software</h1><p id="workspace-subtitle">A focused view of the selected target file.</p></div><button class="secondary-button" data-view-link="investigations">← All investigations</button></div>
-<div class="target-strip"><span class="target-file-icon">▣</span><div><b id="workspace-file">—</b><small id="workspace-file-meta">—</small></div><span class="target-state">AWAITING ENGINE</span></div>
-<div class="analysis-tabs" role="tablist" aria-label="Investigation views"><button class="analysis-tab active" data-tab="dfd">Data flow</button><button class="analysis-tab" data-tab="erd">ER diagram</button><button class="analysis-tab" data-tab="workflow">Workflow</button><button class="analysis-tab" data-tab="crash">Failure map</button><button class="analysis-tab" data-tab="claims">Claims & evidence</button></div>
-<div class="analysis-view active-analysis" id="analysis-dfd"><div class="diagram-heading"><div><h2>Data flow diagram</h2><p>System components and data movement for the selected file.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="diagram-stage"><div class="diagram-empty"><span>◫</span><b>Data flow will appear here</b><p>Component and data-flow nodes will be rendered from verified analysis output. No flow has been inferred from the filename.</p></div></div></div>
-<div class="analysis-view" id="analysis-erd"><div class="diagram-heading"><div><h2>Entity relationship diagram</h2><p>Entities and relationships extracted from supported evidence.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="diagram-stage"><div class="diagram-empty"><span>◇</span><b>Structure map is waiting for analysis</b><p>Entities, attributes and relationships will appear when the relevant engine can support them.</p></div></div></div>
-<div class="analysis-view" id="analysis-workflow"><div class="diagram-heading"><div><h2>Execution workflow</h2><p>Observed execution stages and verified transitions.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="diagram-stage"><div class="diagram-empty"><span>↗</span><b>Execution workflow is not available yet</b><p>Only observed or reproducibly derived transitions will be displayed here.</p></div></div></div>
-<div class="analysis-view" id="analysis-crash"><div class="diagram-heading"><div><h2>Failure & crash map</h2><p>Observed failure location, crash signature and supporting evidence.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="crash-grid"><article class="crash-card"><small>FAILURE LOCATION</small><strong>Not established</strong><p>No crash artifact or runtime trace has been analysed.</p></article><article class="crash-card"><small>CRASH SIGNATURE</small><strong>Not available</strong><p>A signature requires actual crash evidence.</p></article><article class="crash-card"><small>ROOT CAUSE</small><strong class="pink-text">Inconclusive</strong><p>No root cause is asserted without sufficient evidence.</p></article></div><div class="diagram-stage crash-stage"><div class="diagram-empty"><span>⌖</span><b>No failure location to plot</b><p>When a crash is observed, its mapped location and evidence references will be shown here.</p></div></div></div>
-<div class="analysis-view" id="analysis-claims"><div class="diagram-heading"><div><h2>Claims & evidence</h2><p>Every claim must link to evidence and preserve provenance.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="claim-table"><div class="claim-row claim-head"><span>CLAIM</span><span>TYPE</span><span>EVIDENCE</span><span>STATUS</span></div><div class="claim-row"><span>No claims generated</span><span>—</span><span>—</span><span class="status-neutral">NOT TESTABLE</span></div></div></div>
+  <div class="page-heading"><div><p class="eyebrow">SINGLE-TARGET INVESTIGATION</p><h1 id="workspace-title">Investigation</h1><p id="workspace-subtitle">One selected software file and its evidence trail.</p></div><button class="secondary-button" data-view-link="investigations">＋ New investigation</button></div>
+  <div class="target-strip"><span class="target-file-icon">▣</span><div><b id="workspace-file">—</b><small id="workspace-file-meta">—</small></div><span class="target-state" id="workspace-state">DRAFT · NOT RUN</span></div>
+  <div class="manifest-strip" id="workspace-manifest"></div>
+  <div class="workspace-grid">
+    <aside class="panel agent-panel"><div class="panel-heading"><div><p class="eyebrow">INVESTIGATION TEAM</p><h3>Agent task board</h3></div><span class="count-chip">5 TASKS</span></div><div id="agent-board" class="agent-board"></div><p class="disclaimer">Task slots are planned. No AI agent has run in this preview.</p></aside>
+    <div class="analysis-area">
+      <nav class="analysis-tabs" role="tablist" aria-label="Investigation visualizations">
+        <button class="analysis-tab active" data-tab="overview">Summary</button><button class="analysis-tab" data-tab="dfd">DFD</button><button class="analysis-tab" data-tab="erd">ER diagram</button><button class="analysis-tab" data-tab="workflow">Workflow</button><button class="analysis-tab" data-tab="crash">Crash & memory</button><button class="analysis-tab" data-tab="claims">Claims & evidence</button>
+      </nav>
+      <section class="analysis-view active-analysis" id="analysis-overview">
+        <div class="summary-grid"><article class="summary-card"><small>CRASH STATUS</small><b>Not yet tested</b><p>No execution result available.</p></article><article class="summary-card"><small>CRASH LOCATION</small><b>Not established</b><p>Requires runtime evidence.</p></article><article class="summary-card"><small>ROOT CAUSE</small><b class="pink-text">Inconclusive</b><p>No unsupported conclusion.</p></article></div>
+        <div class="panel visual-panel"><div class="panel-heading"><div><p class="eyebrow">INVESTIGATION VISUALIZER</p><h3>Evidence map</h3></div><span class="not-generated">WAITING FOR ENGINE</span></div><div class="visual-placeholder"><span>⌖</span><b>Visual analysis will appear here</b><p>DFD, ER structure, execution path and crash location will be generated from actual parser/runtime evidence for this target.</p></div></div>
+      </section>
+      <section class="analysis-view" id="analysis-dfd"><div class="diagram-heading"><div><h2>Data flow diagram</h2><p>Observed components and data movement only.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="diagram-stage"><div class="diagram-empty"><span>◫</span><b>No verified data-flow facts</b><p>The DFD will be built from supported parser and runtime observations, not guessed from the filename.</p></div></div></section>
+      <section class="analysis-view" id="analysis-erd"><div class="diagram-heading"><div><h2>Entity relationship diagram</h2><p>Extracted entities, attributes and relationships.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="diagram-stage"><div class="diagram-empty"><span>◇</span><b>No supported structural model</b><p>Only structures actually identified by an enabled engine will appear here.</p></div></div></section>
+      <section class="analysis-view" id="analysis-workflow"><div class="diagram-heading"><div><h2>Execution workflow</h2><p>Observed stages, branches and transitions.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="diagram-stage"><div class="diagram-empty"><span>↗</span><b>No execution trace available</b><p>The workflow will be plotted after an isolated run produces traceable events.</p></div></div></section>
+      <section class="analysis-view" id="analysis-crash"><div class="diagram-heading"><div><h2>Crash & memory map</h2><p>Failure location, instruction context and memory facts.</p></div><span class="not-generated">ENGINE OUTPUT PENDING</span></div><div class="summary-grid"><article class="summary-card"><small>FAULT ADDRESS</small><b>Unknown</b><p>No runtime evidence.</p></article><article class="summary-card"><small>CRASH SIGNATURE</small><b>Unavailable</b><p>No crash artifact analysed.</p></article><article class="summary-card"><small>REPRODUCIBILITY</small><b>Untested</b><p>No isolated execution.</p></article></div><div class="diagram-stage"><div class="diagram-empty"><span>⌖</span><b>No crash location to plot</b><p>Address, stack/register context and memory regions require actual crash evidence.</p></div></div></section>
+      <section class="analysis-view" id="analysis-claims"><div class="diagram-heading"><div><h2>Claims & evidence</h2><p>Claims must reference evidence IDs and provenance.</p></div><span class="not-generated">NO CLAIMS</span></div><div class="claim-table"><div class="claim-row claim-head"><span>CLAIM</span><span>TYPE</span><span>EVIDENCE</span><span>VERDICT</span></div><div class="claim-row"><span>No claims created</span><span>—</span><span>—</span><span>NOT TESTABLE</span></div></div></section>
+    </div>
+  </div>
 </section>
 
-<section class="view" id="view-evidence"><div class="page-heading"><div><p class="eyebrow">PROVENANCE & INTEGRITY</p><h1>Evidence library</h1><p>Evidence records linked to investigations, their source and integrity digest.</p></div></div><div class="panel empty-large"><div class="empty-icon">◈</div><h3>No evidence records yet</h3><p>Evidence appears here only after an engine or authorised reviewer creates a traceable record.</p></div></section>
-<section class="view" id="view-team"><div class="page-heading"><div><p class="eyebrow">COMPANY WORKSPACE</p><h1>Team & roles</h1><p>Role-based project access for investigation members.</p></div><button class="secondary-button" id="invite-button">＋ Invite member</button></div><div class="panel role-grid"><article><span class="role-icon">♙</span><h3>Company admin</h3><p>Manage company workspace, members and project access.</p></article><article><span class="role-icon">⌕</span><h3>Tester</h3><p>Run approved test activities and submit test evidence.</p></article><article><span class="role-icon">⌘</span><h3>Analyzer</h3><p>Review observations and prepare evidence-linked claims.</p></article><article><span class="role-icon">◈</span><h3>Evidence verifier</h3><p>Independently review evidence integrity and claim support.</p></article></div><p class="feature-note">Role descriptions are shown for planning. Invitations and server-enforced permissions require the backend.</p></section>
-<section class="view" id="view-reports"><div class="page-heading"><div><p class="eyebrow">INVESTIGATION OUTPUT</p><h1>Reports</h1><p>Evidence-linked investigation reports and review outcomes.</p></div></div><div class="panel empty-large"><div class="empty-icon">▤</div><h3>No reports generated</h3><p>Reports will be available after an investigation produces validated evidence and reviewable claims.</p></div></section>
-<footer><span>REPLIXOR · SOFTWARE INVESTIGATION</span><span>Frontend preview · Backend not connected</span></footer>
+<section class="view" id="view-team"><div class="page-heading"><div><p class="eyebrow">COMPANY WORKSPACE</p><h1>Team & roles</h1><p>Membership and permissions will be enforced by the backend.</p></div><button class="secondary-button" id="invite-button">＋ Invite member</button></div><div class="role-grid"><article><span class="role-icon">♙</span><h3>Admin</h3><p>Company settings, projects, invitations and access control.</p></article><article><span class="role-icon">⌕</span><h3>Tester</h3><p>Run approved tests and submit reproduction evidence.</p></article><article><span class="role-icon">⌘</span><h3>Analyzer</h3><p>Inspect observations and create evidence-linked claims.</p></article><article><span class="role-icon">◈</span><h3>Evidence Verifier</h3><p>Independently assess evidence integrity and claim support.</p></article></div></section>
+<section class="view" id="view-reports"><div class="page-heading"><div><p class="eyebrow">INVESTIGATION OUTPUT</p><h1>Reports</h1><p>Final reports include reproduction details, evidence, claims, verdicts and limitations.</p></div></div><div class="panel empty-large"><div class="empty-icon">▤</div><h3>No verified reports</h3><p>A report becomes available only after execution and evidence review.</p></div></section>
+<footer><span>REPLIXOR · SOFTWARE INVESTIGATION</span><span>UI preview · No backend execution connected</span></footer>
 </main></div>
-<dialog id="notice-dialog" class="notice-dialog"><div class="dialog-mark">i</div><h2 id="dialog-title">Backend feature not connected</h2><p id="dialog-message">This action needs the REPLIXOR backend. The current interface is a frontend preview and does not submit data to a server.</p><button class="primary-button" id="close-dialog">Got it</button></dialog>
+<dialog id="notice-dialog" class="notice-dialog"><div class="dialog-mark">i</div><h2 id="dialog-title">Preview limitation</h2><p id="dialog-message"></p><button class="primary-button" id="close-dialog">Got it</button></dialog>
 </body></html>
