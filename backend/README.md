@@ -1,36 +1,36 @@
-# REPLIXOR backend — AWS Amplify
+# REPLIXOR backend — AWS Amplify Gen 2
 
-This directory contains the AWS Amplify Gen 2 backend definition.
+This directory contains the initial Amplify Gen 2 backend definition.
 
-## Included foundation
+## Infrastructure definitions currently in the repository
 
-- Email-based user authentication through Amplify Auth.
-- Amplify Data schema for companies, memberships, projects, investigations,
-  evidence records, claims and agent tasks.
-- User-pool authorization as the default data authorization mode.
-- Owner-protected records as a safe initial access boundary.
+- **Auth:** email-based authentication through Amplify Auth.
+- **Data:** Company, Membership, Project, Investigation, EvidenceRecord, Claim
+  and AgentTask models.
+- **Storage:** private per-identity S3 paths for initial uploads.
+- **Data authorization:** owner-protected model records; user-pool is the
+  default API authorization mode.
 
-## Important tenant-isolation boundary
+## Security boundary
 
-The initial schema is owner-protected. It does **not** yet implement secure
-company-wide collaboration between multiple employees. Do not change these
-models to public or unauthenticated access to make sharing appear to work.
+This is a foundation, not a completed production backend. Owner protection
+does not provide company-wide collaboration. The current private storage paths
+are per identity, not per company.
 
-Before enabling shared company records, add and test a trusted authorization
-boundary that resolves the authenticated user's active company membership and
-role on the server. Client-supplied company IDs and role labels are not trusted.
-Membership invitations, role changes and cross-user access must be performed
-through server-authorized operations.
+Do not change records or objects to public/authenticated-wide access to make
+team sharing work. Before enabling shared company data, implement server-side
+membership resolution and role checks for every company-scoped operation.
+Never trust a company ID, role, or storage path merely because the browser sent
+it. Add tests proving that users from one company cannot access another
+company's records or artifacts.
 
-## Prerequisites
+Untrusted binaries must not execute inside API request handlers or ordinary
+serverless functions. Execution requires a separately isolated worker runtime.
 
-- Node.js 20 or later.
-- npm.
-- AWS account with permission to create Amplify, Cognito, AppSync and DynamoDB
-  resources.
-- AWS credentials configured locally, or the Amplify deployment pipeline role.
+## Local setup
 
-## Local backend sandbox
+Prerequisites: Node.js 20+, npm, an AWS account, and AWS credentials or an
+authorized deployment role with permission to provision the required services.
 
 From this directory:
 
@@ -39,23 +39,27 @@ npm install
 npx ampx sandbox
 ```
 
-The sandbox creates cloud resources in the configured AWS account. Review the
-AWS region and expected resource/cost impact before running it.
+Provisioning creates cloud resources and may incur charges. Confirm account,
+region, IAM permissions and expected cost first.
 
-## CI/CD deployment
+## Deployment
 
-Configure the Amplify app to use the repository root as its monorepo root and
-the backend directory as its backend build context according to the Amplify
-Gen 2 deployment setup. The repository's current GitHub Pages workflow only
-publishes the static frontend; it does not deploy this backend.
+The current GitHub Pages workflow only publishes the static frontend; it does
+not deploy this backend. Connect the repository to an Amplify Gen 2 app and
+configure the backend monorepo path as `backend`, or use an authorized CI
+role to run `npx ampx pipeline-deploy`.
 
-## Not yet implemented
+## Remaining implementation before production
 
-- Company-wide multi-user tenant authorization and invitations.
-- Server-enforced role-based access policies.
-- Application API/service operations for signup profile creation and membership.
-- File upload/storage, investigation orchestration and agent workers.
-- Isolated binary execution, evidence verification and report generation.
+- Atomic company onboarding and first ADMIN membership creation.
+- Invitations, membership acceptance and server-enforced RBAC.
+- Secure tenant-scoped queries and mutations with cross-tenant denial tests.
+- Company-scoped artifact access after membership authorization is enforced.
+- Evidence hashing, provenance validation and append-only audit events.
+- Investigation lifecycle services and agent orchestration.
+- Two Tester, two Analyzer and one Evidence Verifier task execution workflow.
+- Isolated binary execution workers, verdict validation and report generation.
+- Cloud deployment, integration tests, operational monitoring and recovery.
 
 Never store passwords, AWS credentials, access tokens or secret keys in this
 repository or browser code.
