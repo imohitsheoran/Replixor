@@ -31,12 +31,24 @@ static int signal_matches(const char *expected,int s){
 }
 static void js(FILE*f,const char*s){fputc('"',f);for(;*s;s++){unsigned char c=*s;if(c=='"'||c=='\\'){fputc('\\',f);fputc(c,f);}else if(c<32)fprintf(f,"\\u%04x",c);else fputc(c,f);}fputc('"',f);}
 static void jr(FILE*f,Run r){fprintf(f,"{\"timed_out\":%s,\"signal\":%d,\"signal_name\":",r.timeout?"true":"false",r.sig);js(f,r.sig?sigtext(r.sig):"NONE");fprintf(f,",\"exit_code\":%d,\"elapsed_ms\":%ld}",r.code,r.ms);}
+static int not_testable_report(const char *path,const char *reason){
+ int fd=open(path,O_WRONLY|O_CREAT|O_EXCL,0600);
+ if(fd<0){perror(path);return 2;}
+ FILE *f=fdopen(fd,"w");
+ if(!f){close(fd);return 2;}
+ fprintf(f,"{\\n\\"schema\\":\\"replixor.report.v1\\",\\n\\"verdict\\":\\"NOT_TESTABLE\\",\\n\\"reason_code\\":");
+ js(f,reason);
+ fputs(",\\n\\"runs\\":[],\\n\\"limitations\\":[\\"Claim validation failed before execution; no program was run.\\"]\\n}\\n",f);
+ fclose(f);
+ fprintf(stderr,"NOT_TESTABLE (%s)\\nReport: %s\\n",reason,path);
+ return 3;
+}
 int main(int argc,char**argv){const char*bin=0,*input=0,*out="report.json",*expected=0,*claim=0;int count=5;long limit=3000;char cbh[65]={0},cih[65]={0},bval[1024]={0},ival[1024]={0},eval[128]={0},site[128]={0};int bad_bhash=0,bad_ihash=0;
 for(int i=1;i<argc;i++){if(!strcmp(argv[i],"--claim")&&i+1<argc)claim=argv[++i];else if(!strcmp(argv[i],"--binary")&&i+1<argc)bin=argv[++i];else if(!strcmp(argv[i],"--input")&&i+1<argc)input=argv[++i];else if(!strcmp(argv[i],"--report")&&i+1<argc)out=argv[++i];else if(!strcmp(argv[i],"--runs")&&i+1<argc)count=atoi(argv[++i]);else if(!strcmp(argv[i],"--timeout-ms")&&i+1<argc)limit=atol(argv[++i]);else if(!strcmp(argv[i],"--signal")&&i+1<argc)expected=argv[++i];else{usage(argv[0]);return 2;}}
 if(claim){FILE*cf=fopen(claim,"r");if(!cf){perror(claim);return 2;}char line[2048];while(fgets(line,sizeof line,cf)){char*nl=strpbrk(line,"\r\n");if(nl)*nl=0;char*eq=strchr(line,'=');if(!eq)continue;*eq++=0;if(!strcmp(line,"binary"))snprintf(bval,sizeof bval,"%s",eq);else if(!strcmp(line,"input"))snprintf(ival,sizeof ival,"%s",eq);else if(!strcmp(line,"signal"))snprintf(eval,sizeof eval,"%s",eq);else if(!strcmp(line,"binary_sha256")){if(strlen(eq)!=64)bad_bhash=1;else memcpy(cbh,eq,65);}else if(!strcmp(line,"input_sha256")){if(strlen(eq)!=64)bad_ihash=1;else memcpy(cih,eq,65);}else if(!strcmp(line,"site_offset"))snprintf(site,sizeof site,"%s",eq);else if(!strcmp(line,"runs"))count=atoi(eq);else if(!strcmp(line,"timeout_ms"))limit=atol(eq);}fclose(cf);if(!bval[0]||!ival[0]||!eval[0]||bad_bhash||bad_ihash||!cbh[0]||!cih[0]){fprintf(stderr,"Invalid claim: binary, input, signal and valid SHA-256 hashes are required\n");return 2;}bin=bval;input=ival;expected=eval;}
 if(!bin||!input||count<1||count>50||limit<100||limit>600000||access(bin,X_OK)||access(input,R_OK)){usage(argv[0]);return 2;}
 char bh[65],ih[65];if(hash_file(bin,bh)||hash_file(input,ih)){fprintf(stderr,"sha256sum unavailable or hash failed\n");return 2;}
-if(claim&&(!cbh[0]||!cih[0]||bad_bhash||bad_ihash||strlen(cbh)!=64||strlen(cih)!=64)){fprintf(stderr,"NOT_TESTABLE: claim hash is missing or malformed\\n");return 3;}if((cbh[0]&&strcmp(cbh,bh))||(cih[0]&&strcmp(cih,ih))){fprintf(stderr,"NOT_TESTABLE: claim hash does not match selected files\\n");return 3;}
+if(claim&&(!cbh[0]||!cih[0]||bad_bhash||bad_ihash||strlen(cbh)!=64||strlen(cih)!=64))return not_testable_report(out,"CLAIM_HASH_MISSING_OR_MALFORMED");if((cbh[0]&&strcmp(cbh,bh))||(cih[0]&&strcmp(cih,ih)))return not_testable_report(out,"CLAIM_HASH_MISMATCH");
 Run*r=calloc((size_t)count,sizeof(*r));if(!r)return 2;int stable=1,firstsig=0,observed=0;for(int i=0;i<count;i++){r[i]=execute(bin,input,limit);if(i==0)firstsig=r[i].sig;else if(r[i].sig!=firstsig||r[i].code!=r[0].code||r[i].timeout!=r[0].timeout)stable=0;if(r[i].timeout)stable=0;if(r[i].sig)observed=r[i].sig;}
 char ctl[]="/tmp/rxcheck-control-XXXXXX";int fd=mkstemp(ctl);Run empty=execute(bin,"/dev/null",limit),zero={0,0,126,0};if(fd>=0){close(fd);fd=open(ctl,O_WRONLY|O_TRUNC);if(fd>=0){unsigned char v=0;write(fd,&v,1);close(fd);}zero=execute(bin,ctl,limit);unlink(ctl);}int control=(observed&&((empty.sig==observed)||(zero.sig==observed)));
 const char*verdict="INCONCLUSIVE",*reason="CLAIM_NOT_ESTABLISHED";if(!expected){verdict="NOT_TESTABLE";reason="EXPECTED_SIGNAL_NOT_DECLARED";}else if(!observed){reason="EXPECTED_CRASH_NOT_OBSERVED";}else if(!signal_matches(expected,observed)){reason="OBSERVED_SIGNAL_DIFFERS_FROM_CLAIM";}else if(!stable){reason="REPEATED_RUNS_NOT_CONSISTENT";}else if(control){reason="CRASH_ALSO_OBSERVED_WITH_CONTROL_INPUT";}else if(site[0]){reason="CLAIMED_LOCATION_NOT_VERIFIED_CORE_DUMP_UNAVAILABLE";}else{verdict="VERIFIED";reason="DECLARED_RUNS_MATCHED_CONTROLS_DID_NOT_REPRODUCE";}
