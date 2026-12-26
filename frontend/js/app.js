@@ -223,7 +223,6 @@
   document.querySelectorAll("[data-action='new-investigation']").forEach((b) => b.addEventListener("click", startNewInvestigation));
   document.querySelectorAll(".analysis-tab").forEach((b) => b.addEventListener("click", () => activateTab(b.dataset.tab)));
   $("mobile-menu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-  $("profile-button").addEventListener("click", () => notice("Account settings", "Authentication, company profile and account preferences will be connected through Amplify Auth and backend services."));
   $("invite-button").addEventListener("click", () => notice("Invitations are not connected", "The role model is shown, but invitations and server-enforced permissions are not active in this preview."));
   $("new-project").addEventListener("click", createProject);
   $("binary-file").addEventListener("change", (e) => chooseTarget(e.target.files && e.target.files[0]));
