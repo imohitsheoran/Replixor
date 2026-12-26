@@ -36,11 +36,11 @@ static int not_testable_report(const char *path,const char *reason){
  if(fd<0){perror(path);return 2;}
  FILE *f=fdopen(fd,"w");
  if(!f){close(fd);return 2;}
- fprintf(f,"{\\n\\"schema\\":\\"replixor.report.v1\\",\\n\\"verdict\\":\\"NOT_TESTABLE\\",\\n\\"reason_code\\":");
+ fprintf(f,"{\n\"schema\":\"replixor.report.v1\",\n\"verdict\":\"NOT_TESTABLE\",\n\"reason_code\":");
  js(f,reason);
- fputs(",\\n\\"runs\\":[],\\n\\"limitations\\":[\\"Claim validation failed before execution; no program was run.\\"]\\n}\\n",f);
+ fputs(",\n\"runs\":[],\n\"limitations\":[\"Claim validation failed before execution; no program was run.\"]\n}\n",f);
  fclose(f);
- fprintf(stderr,"NOT_TESTABLE (%s)\\nReport: %s\\n",reason,path);
+ fprintf(stderr,"NOT_TESTABLE (%s)\nReport: %s\n",reason,path);
  return 3;
 }
 int main(int argc,char**argv){const char*bin=0,*input=0,*out="report.json",*expected=0,*claim=0;int count=5;long limit=3000;char cbh[65]={0},cih[65]={0},bval[1024]={0},ival[1024]={0},eval[128]={0},site[128]={0};int bad_bhash=0,bad_ihash=0;
