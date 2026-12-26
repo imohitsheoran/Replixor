@@ -91,3 +91,6 @@ if(!source.includes("lines.join('\\\\n')+'\\\\n'")) {
 const sample=['binary=a','input=b','binary_sha256='+ 'a'.repeat(64),'input_sha256='+'b'.repeat(64),'signal=SIGSEGV','site_offset=','runs=5','timeout_ms=3000'].join('\\n')+'\\n';
 if(sample.split('\\n').length!==9 || sample.includes('\\\\n')) throw new Error('claim file is not line separated');
 NODE
+
+grep -q '"output":' build/claim-report.json
+grep -q '"output_truncated":' build/claim-report.json
