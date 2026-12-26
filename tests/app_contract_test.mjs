@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const html = fs.readFileSync("app/index.html", "utf8");
 const main = fs.readFileSync("app/js/main.js", "utf8");
 const db = fs.readFileSync("app/js/db.js", "utf8");
+const core = fs.readFileSync("app/js/core.js", "utf8");
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(ids.length, new Set(ids).size, "HTML element IDs must be unique");
@@ -44,5 +45,5 @@ console.log(`Browser workspace contract passed: ${ids.length} unique IDs, ${new 
 assert.match(main, /jobs\.find\(x=>x\.job_id===r\?\.job_id\)/, "Worker result must bind to its exact exported job ID");
 assert.match(main, /verdict:"NOT_TESTABLE"/, "Record linkage must never produce a VERIFIED crash verdict");
 assert.match(main, /RECORD_LINKED/, "Record linkage must remain distinct from claim verification");
-assert.match(main, /BINARY_BINDING_MISSING_OR_MISMATCH/, "Evidence bundles must bind to the selected binary");
-assert.match(main, /UNTRUSTED_WORKER_RESULT/, "Unsigned worker results must not be trusted");
+assert.match(core, /BINARY_BINDING_MISSING_OR_MISMATCH/, "Evidence bundles must bind to the selected binary");
+assert.match(core, /UNTRUSTED_WORKER_RESULT/, "Unsigned worker results must not be trusted");
