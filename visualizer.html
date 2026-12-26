@@ -44,7 +44,7 @@ function showSource(which,index){const s=trace[which].steps[index];$('sourceTitl
 document.addEventListener('click',e=>{const step=e.target.closest('.step');if(step){showSource(step.dataset.run,Number(step.dataset.step));}});
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===btn));['flow','compare','fix'].forEach(n=>$(n+'Panel').classList.toggle('hidden',n!==btn.dataset.tab));}));
 $('sampleBtn').addEventListener('click',()=>{trace=sample;render();$('fileStatus').textContent='Showing illustrative sample';});
-$('traceFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const runs=data.runs||data;if(!Array.isArray(runs.good?.steps)||!Array.isArray(runs.bad?.steps))throw new Error('Expected runs.good.steps and runs.bad.steps arrays.');trace=runs;render();$('fileStatus').textContent='Imported: '+file.name;}catch(err){$('fileStatus').textContent='Import failed: '+err.message;}});
+$('traceFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const runs=data.runs||data;if(!Array.isArray(runs.good?.steps)&&Array.isArray(data.good?.steps))runs.good=data.good;if(!Array.isArray(runs.bad?.steps)&&Array.isArray(data.bad?.steps))runs.bad=data.bad;if(!Array.isArray(runs.good?.steps)||!Array.isArray(runs.bad?.steps))throw new Error('Expected runs.good.steps and runs.bad.steps arrays.');trace=runs;render();$('fileStatus').textContent='Imported: '+file.name;}catch(err){$('fileStatus').textContent='Import failed: '+err.message;}});
 render();
 </script>
 </body></html>
