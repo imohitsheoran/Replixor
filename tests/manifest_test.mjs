@@ -43,4 +43,16 @@ r = await verifyManifest({schema_version:"0.9",artifacts:[{path:"logs/run.txt",s
 assert.equal(r.verdict,"INCONCLUSIVE");
 assert.ok(r.reasons.includes("UNSUPPORTED_SCHEMA"));
 
+
+const expected = {investigation_id:"case-1",binary_sha256:"a".repeat(64),input_sha256:"b".repeat(64)};
+const bound = {...valid,binding:expected};
+r = await verifyManifest(bound,{"logs/run.txt":payload},expected);
+assert.equal(r.verdict,"ACCEPT");
+r = await verifyManifest(valid,{"logs/run.txt":payload},expected);
+assert.equal(r.verdict,"REJECT");
+assert.ok(r.reasons.includes("CASE_BINDING_MISSING_OR_MISMATCH"));
+r = await verifyManifest({...bound,binding:{...expected,binary_sha256:"c".repeat(64)}},{"logs/run.txt":payload},expected);
+assert.equal(r.verdict,"REJECT");
+assert.ok(r.reasons.includes("BINARY_BINDING_MISSING_OR_MISMATCH"));
+
 console.log("Evidence manifest verification tests passed.");
