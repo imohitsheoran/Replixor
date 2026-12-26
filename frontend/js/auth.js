@@ -69,12 +69,14 @@
   document.querySelectorAll("[data-auth-tab]").forEach((tab) => tab.addEventListener("click",() => showAuth(tab.dataset.authTab)));
   $("login-form").addEventListener("submit",async(event) => {
     event.preventDefault();
-    const submit = $("login-form").querySelector("button[type=submit]");
+    const form = event.currentTarget;
+    const payload = formData(form);
+    const submit = form.querySelector("button[type=submit]");
     submit.disabled = true;
     setFeedback("login-feedback","Signing in…",false);
     try {
       if (!csrfToken) await refreshCsrf();
-      const data = await request("/api/auth/login",{method:"POST",csrf:true,body:JSON.stringify(formData(event.currentTarget))});
+      const data = await request("/api/auth/login",{method:"POST",csrf:true,body:JSON.stringify(payload)});
       csrfToken = data.csrfToken;
       enterWorkspace(data.user);
     } catch(error) { setFeedback("login-feedback",error.message,true); }
