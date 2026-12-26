@@ -1,0 +1,15 @@
+{
+  "name": "replixor-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sandbox": "ampx sandbox",
+    "deploy": "ampx pipeline-deploy",
+    "generate:outputs": "ampx generate outputs --format json --out-dir ../frontend"
+  },
+  "devDependencies": {
+    "@aws-amplify/backend": "^1.16.1",
+    "@aws-amplify/backend-cli": "^1.4.0",
+    "typescript": "^5.8.3"
+  }
+}
