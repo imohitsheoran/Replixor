@@ -76,6 +76,7 @@ if command -v node >/dev/null 2>&1; then
   node --check app/js/core.js
   node --check app/js/main.js
   node --check app/js/wasm-parser.js
+  node tests/app_contract_test.mjs
 else
   echo "Node.js unavailable; browser module syntax checks skipped." >&2
 fi
