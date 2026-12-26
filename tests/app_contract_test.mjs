@@ -40,3 +40,9 @@ assert.match(main, /await renderAgentHistory\(\);await renderVisualizer\(\)/, "S
 assert.match(db, /new Set\(records\.map\(x=>x\.store\)\)/, "IndexedDB write transaction must use unique store names");
 
 console.log(`Browser workspace contract passed: ${ids.length} unique IDs, ${new Set(referenced).size} referenced controls, required workflows present.`);
+
+assert.match(main, /jobs\.find\(x=>x\.job_id===r\?\.job_id\)/, "Worker result must bind to its exact exported job ID");
+assert.match(main, /verdict:"NOT_TESTABLE"/, "Record linkage must never produce a VERIFIED crash verdict");
+assert.match(main, /RECORD_LINKED/, "Record linkage must remain distinct from claim verification");
+assert.match(main, /BINARY_BINDING_MISSING_OR_MISMATCH/, "Evidence bundles must bind to the selected binary");
+assert.match(main, /UNTRUSTED_WORKER_RESULT/, "Unsigned worker results must not be trusted");
