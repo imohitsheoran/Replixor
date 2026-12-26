@@ -6,7 +6,7 @@
     "sandbox": "ampx sandbox",
     "deploy": "ampx pipeline-deploy",
     "generate:outputs": "ampx generate outputs --format json --out-dir ../frontend",
-    "test:domain": "tsx --test tests/*.test.ts",
+    "test:domain": "node --test domain/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
