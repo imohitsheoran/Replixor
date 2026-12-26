@@ -53,7 +53,7 @@ async function renderAgentHistory(){
  const history=(await all("observations")).filter(x=>x.investigation_id===selected).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
  if(!history.length){$("#agentBoard").innerHTML='<p class="muted">No agent run saved yet. Run the workflow to create five deterministic observations.</p>';return;}
  const latest=new Map();for(const item of history)latest.set(item.agent_id,item);
- $("#agentBoard").innerHTML=[...latest.values()].map(a=>'<article class="agent-card"><div><b>'+esc(a.agent_name)+'</b><span class="agent-status">'+esc(a.status)+'</span></div><small>'+esc(a.role)+'</small><p>'+esc(a.task)+'</p><p class="agent-result">'+esc(a.result)+'</p><small>Mode: deterministic prototype rules · '+esc(a.created_at)+'</small></article>').join('');
+ $("#agentBoard").innerHTML=[...latest.values()].map(a=>'<article class="agent-card"><div><b>'+esc(a.agent_name)+'</b><span class="agent-status">'+esc(a.status)+'</span></div><small>'+esc(a.role)+' · Assigned: '+esc(a.assigned_to||"Unassigned") +'</small><p>'+esc(a.task)+'</p><p class="agent-result">'+esc(a.result)+'</p><small>Mode: deterministic prototype rules · '+esc(a.created_at)+'</small></article>').join('');
 }
 $("#refreshViz").onclick=renderVisualizer;
 $("#runAgents").onclick=async()=>{
