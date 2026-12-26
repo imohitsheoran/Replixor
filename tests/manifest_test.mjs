@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { verifyManifest } from "../app/js/core.js";
+
+const payload = new Blob(["REPLIXOR evidence payload"]);
+const digest = "4f2c8b8d4e4f8f5b4d4f2d6a8f9b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b";
+const realHash = await crypto.subtle.digest("SHA-256", await payload.arrayBuffer());
+const hash = [...new Uint8Array(realHash)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const valid = {schema_version:"1.0",artifacts:[{path:"logs/run.txt",size_bytes:payload.size,sha256:hash}]};
+
+let r = await verifyManifest(valid,{"logs/run.txt":payload});
+assert.equal(r.verdict,"ACCEPT");
+assert.equal(r.reasons.length,0);
+
+r = await verifyManifest(valid,{"logs/run.txt":new Blob(["tampered"])});
+assert.equal(r.verdict,"REJECT");
+assert.ok(r.reasons.some(x=>x.startsWith("SIZE_MISMATCH")||x.startsWith("HASH_MISMATCH")));
+
+r = await verifyManifest(valid,{});
+assert.equal(r.verdict,"INCONCLUSIVE");
+assert.ok(r.reasons.includes("MISSING_FILE:logs/run.txt"));
+
+r = await verifyManifest({schema_version:"1.0",artifacts:[{path:"../secret",size_bytes:1,sha256:hash}]},{});
+assert.equal(r.verdict,"REJECT");
+assert.ok(r.reasons.some(x=>x.startsWith("UNSAFE_PATH")));
+
+r = await verifyManifest({schema_version:"1.0",artifacts:[{path:"x",size_bytes:0,sha256:hash},{path:"x",size_bytes:0,sha256:hash}]},{});
+assert.equal(r.verdict,"REJECT");
+assert.ok(r.reasons.includes("DUPLICATE_PATH:x"));
+
+r = await verifyManifest({schema_version:"1.0",artifacts:[{path:"x",size_bytes:-1,sha256:"bad"}]},{});
+assert.equal(r.verdict,"INCONCLUSIVE");
+assert.ok(r.reasons.some(x=>x.startsWith("MALFORMED_ARTIFACT_METADATA")));
+
+r = await verifyManifest({schema_version:"1.0",artifacts:[]},{});
+assert.equal(r.verdict,"REJECT");
+assert.ok(r.reasons.includes("ARTIFACT_LIST_EMPTY"));
+
+r = await verifyManifest({schema_version:"0.9",artifacts:[{path:"logs/run.txt",size_bytes:payload.size,sha256:hash}]},{"logs/run.txt":payload});
+assert.equal(r.verdict,"INCONCLUSIVE");
+assert.ok(r.reasons.includes("UNSUPPORTED_SCHEMA"));
+
+console.log("Evidence manifest verification tests passed.");
