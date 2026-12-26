@@ -11,6 +11,6 @@ python3 tools/run_app_job.py replixor-job.json \
   --report ./rxcheck-report.json
 ```
 
-The adapter checks the binary and input SHA-256 values against the exported job before invoking rxcheck. It supports Linux jobs only and uses the job's repeat count and timeout. The expected signal is supplied by the operator because the app job does not assert one.
+The adapter checks the binary and input SHA-256 values against the exported job before invoking rxcheck. It supports Linux jobs only and uses the job's repeat count, timeout, expected signal and optional crash location from the exported job claim.
 
 This is a format adapter, not a sandbox, worker signature, or trusted attestation. Execute only allow-listed fixtures in a disposable environment. The report imported into the browser remains unauthenticated external evidence; it does not make the crash claim VERIFIED.
