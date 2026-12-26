@@ -7,8 +7,8 @@ MVP.
 ## Infrastructure definitions in the repository
 
 - **Auth:** email-based authentication through Amplify Auth.
-- **Data:** Company, Membership, Project, Investigation, EvidenceRecord, Claim
-  and AgentTask models.
+- **Data:** Company, Membership, Project, Investigation, EvidenceRecord, Claim,
+  AgentTask and AuditEvent models.
 - **Storage:** private per-identity S3 paths for initial uploads.
 - **Data authorization:** owner-protected model records; user-pool is the
   default API authorization mode.
@@ -60,6 +60,20 @@ npx ampx sandbox
 
 Provisioning creates cloud resources and may incur charges. Confirm account,
 region, IAM permissions and expected cost first.
+
+## Deterministic domain rules
+
+The dependency-free rules in `domain/investigation.mjs` define the MVP's five
+agent task slots, legal investigation lifecycle transitions and evidence gates
+for claim verdicts. Run them locally with:
+
+```sh
+npm run test:domain
+```
+
+These are unit-tested policy functions, not deployed API authorization. A
+production handler must derive verifier approval from trusted persisted state,
+not accept a browser-provided boolean.
 
 ## Deployment
 
