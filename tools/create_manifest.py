@@ -43,7 +43,7 @@ def main():
         root = Path(args.folder)
         manifest = build(root)
         output = Path(args.output) if args.output else root / "manifest.json"
-        output.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         print("Wrote %s with %d artifacts" % (output, len(manifest["artifacts"])))
     except (OSError, ValueError) as exc:
         print("manifest error: %s" % exc, file=sys.stderr)
