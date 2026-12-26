@@ -73,3 +73,7 @@ if command -v node >/dev/null 2>&1; then
 else
   echo "Node.js unavailable; browser module syntax checks skipped." >&2
 fi
+
+# Bounded ELF/PE static binary parser and malformed-file tests.
+cc -std=c11 -Wall -Wextra -O2 bininspect.c -o build/bininspect
+python3 tests/bininspect_test.py build/bininspect
