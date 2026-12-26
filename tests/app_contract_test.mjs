@@ -1,0 +1,32 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+
+const html = fs.readFileSync("app/index.html", "utf8");
+const main = fs.readFileSync("app/js/main.js", "utf8");
+const db = fs.readFileSync("app/js/db.js", "utf8");
+
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+assert.equal(ids.length, new Set(ids).size, "HTML element IDs must be unique");
+
+const required = [
+  "createProject", "investigationForm", "projectSelect", "caseTitle",
+  "binary", "input", "os", "arch", "interface", "config",
+  "caseSelect", "binaryFacts", "parseBinary", "exportReport",
+  "environmentNote", "exportJob", "resultFile", "runAgents",
+  "agentBoard", "refreshViz", "vizSummary", "vizTimeline",
+  "vizGraph", "verifyBundle", "bundleFiles", "evidenceView"
+];
+for (const id of required) assert(ids.includes(id), `Missing required UI element: #${id}`);
+
+const referenced = [...main.matchAll(/\$\("#([A-Za-z][A-Za-z0-9_-]*)"\)/g)].map(m => m[1]);
+for (const id of new Set(referenced)) assert(ids.includes(id), `Application references missing UI element: #${id}`);
+
+assert.match(html, /type="module" src="\.\/js\/main\.js"/, "Workspace must load its ES module entrypoint");
+assert.match(html, /id="agents"/, "Agent workflow section must exist");
+assert.match(html, /id="visualizer"/, "Evidence visualizer section must exist");
+assert.match(main, /DETERMINISTIC_PROTOTYPE_RULES/, "Agent outputs must be labelled as deterministic prototype rules");
+assert.match(main, /schema_version:"replixor\.investigation-report\.v1"/, "Investigation JSON export schema must be versioned");
+assert.match(main, /await renderAgentHistory\(\);await renderVisualizer\(\)/, "Selecting a case must restore agent history and visualizer");
+assert.match(db, /new Set\(records\.map\(x=>x\.store\)\)/, "IndexedDB write transaction must use unique store names");
+
+console.log(`Browser workspace contract passed: ${ids.length} unique IDs, ${new Set(referenced).size} referenced controls, required workflows present.`);
