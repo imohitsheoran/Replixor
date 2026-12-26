@@ -10,6 +10,8 @@ for src in fixtures/*.c; do
 done
 printf 'BOOM\n' > build/crash.input
 printf 'SAFE\n' > build/safe.input
+printf 'G\n' > build/order-good.input
+printf 'B\n' > build/order-bad.input
 ./build/rxcheck --binary "$PWD/build/crash" --input "$PWD/build/crash.input" --signal SIGSEGV --runs 3 --report build/crash-report.json
 grep -q '"verdict":"VERIFIED"' build/crash-report.json
 ./build/rxcheck --binary "$PWD/build/crash" --input "$PWD/build/safe.input" --signal SIGSEGV --runs 2 --report build/safe-report.json || true
@@ -46,3 +48,9 @@ fi
 if ./build/rxcheck --binary "$PWD/build/crash" --input "$PWD/build/crash.input" --signal SIGSEGV --runs 1 --report build/claim-report.json; then
   echo "Expected existing report path to be protected" >&2; exit 1
 fi
+
+# Real instrumented good/bad source trace.
+cc -g -O0 fixtures/order.c -o build/order
+python3 tracer/trace.py --binary build/order --good-input build/order-good.input --bad-input build/order-bad.input --output build/order-trace.json
+grep -q 'instrumented_source_fixture' build/order-trace.json
+grep -q 'Discount' build/order-trace.json
