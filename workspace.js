@@ -91,6 +91,7 @@
      fillProjectSelect();
      $('projectSelect').value=projectId;
      $('activeProjectName').textContent=project.name||'Assigned project';
+     if(window.replixorProfileId)$('wsIdentity').textContent='Profile ID: '+window.replixorProfileId+' · Role: '+(window.replixorJoinedRole||'team member');
      $('statProjects').textContent='1';
      setSection('investigation');
      await loadInvestigation();
