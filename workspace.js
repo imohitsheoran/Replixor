@@ -97,10 +97,10 @@
    const set=(message,bad=false)=>setBinaryStatus(message,bad);
    if(file.size<=0){set('The selected file is empty.',true);return;}
    if(file.size>maxBytes){set('File exceeds the configured '+(maxBytes/1048576).toFixed(0)+' MB upload limit.',true);return;}
-   button.disabled=true;button.textContent='Checking ELF header…';
+   button.disabled=true;button.textContent='Checking binary signature…';
    try{
     const magic=new Uint8Array(await file.slice(0,4).arrayBuffer());
-    if(magic.length!==4||magic[0]!==0x7f||magic[1]!==0x45||magic[2]!==0x4c||magic[3]!==0x46)throw new Error('Rejected: file does not have the ELF magic bytes. No job was created.');
+    const sig=Array.from(magic).map(x=>x.toString(16).padStart(2,'0')).join('');const known=['7f454c46','4d5a','feedface','feedfacf','cefaedfe','cffaedfe','cafebabe','bebafeca','cafebabf','bfbafeca','0061736d','4d444d50'];if(magic.length!==4||!known.some(x=>sig.startsWith(x)))throw new Error('Unrecognized binary signature. Supported families: ELF, PE, Mach-O, WebAssembly and Windows minidump. No job was created.');
     const objectName=crypto.randomUUID()+'-'+file.name.replace(/[^A-Za-z0-9._-]/g,'_').slice(0,100);
     const path=projectId+'/'+user.id+'/'+objectName;
     button.textContent='Uploading privately…';set('Uploading binary to private storage…');
