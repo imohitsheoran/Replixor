@@ -42,7 +42,7 @@
   $('projectEvidence').innerHTML=(ev.data||[]).map(e=>'<tr><td>'+esc(e.evidence_type)+'</td><td>'+esc(e.description)+'</td><td>'+esc(e.source_ref)+'</td></tr>').join('')||'<tr><td colspan="3">No evidence for this project.</td></tr>';
   $('projectVerdicts').innerHTML=(verdicts.data||[]).map(v=>'<tr><td>'+esc(v.verdict)+'</td><td>'+esc(v.rationale)+'</td><td>'+new Date(v.created_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="3">No verdicts recorded.</td></tr>';
  }
- function bindForm(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type=submit]');b.disabled=true;try{await fn(new FormData(e.currentTarget));e.currentTarget.reset();await refresh();msg('Saved successfully.');}catch(err){msg(err.message||'Could not save record.',true)}finally{b.disabled=false}})}
+ function bindForm(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const b=form.querySelector('button[type=submit]');b.disabled=true;try{await fn(new FormData(form));form.reset();await refresh();msg('Saved successfully.');}catch(err){msg(err.message||'Could not save record.',true)}finally{b.disabled=false}})}
  function init(u){
   user=u;
   document.querySelectorAll('.ws-nav button').forEach(b=>b.onclick=()=>setSection(b.dataset.section));
