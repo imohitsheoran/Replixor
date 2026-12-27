@@ -86,3 +86,11 @@
 .ws-code-panel small{color:var(--forest2);font-weight:900;letter-spacing:.08em}
 .ws-code-panel strong{font:800 1.1rem ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;color:var(--forest)}
 @media(max-width:560px){.ws-permissions{grid-template-columns:1fr}}
+
+/* Project row actions */
+.ws-project-actions{white-space:nowrap}
+.ws-project-actions .ws-btn{margin:2px 4px 2px 0}
+.ws-btn.danger{background:#fff0f4;color:#b4235a;border:1px solid #f2b8cc;box-shadow:none}
+.ws-btn.danger:hover{background:#fce0e9}
+.ws-btn.danger:disabled{opacity:.6;cursor:wait}
+@media(max-width:560px){.ws-project-actions{display:flex;gap:6px}.ws-project-actions .ws-btn{padding:8px 10px;font-size:.75rem}}
