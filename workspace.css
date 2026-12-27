@@ -1,0 +1,44 @@
+
+/* REPLIXOR investigation workspace */
+.ws-shell{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;margin:24px 0 50px}
+.ws-side{background:#173f32;color:#f5faf4;border-radius:20px;padding:20px;height:max-content;position:sticky;top:18px}
+.ws-side .ws-brand{font-weight:900;letter-spacing:.13em;margin:0 0 22px}
+.ws-side .ws-nav{display:grid;gap:7px}
+.ws-nav button{border:0;text-align:left;color:#d8e7dc;background:transparent;padding:11px 12px;border-radius:11px;font:700 .88rem inherit;cursor:pointer}
+.ws-nav button.active,.ws-nav button:hover{background:#315f4b;color:#fff}
+.ws-side .ws-note{font-size:.73rem;color:#b9d0c0;margin-top:22px;line-height:1.5}
+.ws-main{min-width:0}
+.ws-topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.ws-topline h1{font-size:clamp(1.7rem,4vw,2.6rem);margin:0;color:var(--forest)}
+.ws-section{display:none}.ws-section.active{display:block}
+.ws-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.ws-stat,.ws-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}
+.ws-stat small,.ws-eyebrow{display:block;color:var(--pink);font-weight:900;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.ws-stat strong{display:block;font-size:1.7rem;color:var(--forest);margin-top:5px}
+.ws-panel{margin:14px 0}.ws-panel h3{margin:0 0 10px;color:var(--forest)}
+.ws-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.ws-btn{border:0;border-radius:25px;background:var(--pink);color:#fff;padding:10px 15px;font-weight:800;cursor:pointer}
+.ws-btn.secondary{background:#e7efe6;color:var(--forest);border:1px solid #cbdacb}
+.ws-btn:disabled{opacity:.5;cursor:not-allowed}
+.ws-table{width:100%;border-collapse:collapse;font-size:.86rem}
+.ws-table th,.ws-table td{text-align:left;padding:11px 8px;border-bottom:1px solid #e6ece5;vertical-align:top}
+.ws-table th{color:var(--muted);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}
+.ws-empty{padding:22px;text-align:center;color:var(--muted);background:#f5f8f2;border-radius:13px}
+.ws-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ws-form label{display:grid;gap:5px;font-size:.78rem;font-weight:800;color:var(--forest)}
+.ws-form .wide{grid-column:1/-1}
+.ws-form input,.ws-form select,.ws-form textarea{padding:10px;border:1px solid #d5e0d6;border-radius:10px;font:inherit;background:#fcfdfb;color:var(--ink);width:100%}
+.ws-form textarea{min-height:76px}
+.ws-agents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ws-agent{border:1px solid var(--line);background:#fff;border-radius:15px;padding:13px}
+.ws-agent b{display:block;color:var(--forest);font-size:.88rem}.ws-agent small{color:var(--muted);display:block;margin:5px 0}.ws-agent em{font-style:normal;color:#a43a70;font-size:.68rem;font-weight:850}
+.ws-callout{border-left:4px solid var(--pink);background:#fff0f6;padding:12px 15px;border-radius:9px;color:#684155;font-size:.83rem;margin:12px 0}
+.ws-visual{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ws-visual-card{background:#f2f6ef;border:1px solid #d8e4d6;border-radius:14px;padding:15px;min-height:125px}
+.ws-visual-card b{color:var(--forest)}.ws-visual-card p{font-size:.8rem;color:var(--muted);margin:7px 0}
+.ws-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0}
+.ws-flow span{background:#e5eee4;border:1px solid #cbdacb;border-radius:10px;padding:10px;color:var(--forest);font-weight:800;font-size:.8rem}
+.ws-flow i{color:var(--pink);font-style:normal;font-weight:900}
+.ws-status{font-size:.82rem;color:var(--forest2);min-height:22px;margin-top:9px}
+@media(max-width:900px){.ws-shell{grid-template-columns:1fr}.ws-side{position:static}.ws-side .ws-nav{grid-template-columns:repeat(3,1fr)}.ws-stats{grid-template-columns:repeat(2,1fr)}.ws-agents{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.ws-side .ws-nav{grid-template-columns:repeat(2,1fr)}.ws-visual{grid-template-columns:1fr}.ws-form{grid-template-columns:1fr}.ws-form .wide{grid-column:auto}.ws-table{font-size:.76rem}.ws-table th,.ws-table td{padding:8px 5px}}
