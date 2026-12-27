@@ -60,26 +60,42 @@
   $('teamForm').addEventListener('submit',async e=>{
    e.preventDefault();
    const form=e.currentTarget,button=form.querySelector('button[type=submit]');
-   const d=new FormData(form);button.disabled=true;$('teamInviteStatus').textContent='Sending secure invitation…';
+   const d=new FormData(form),permissions={};
+   form.querySelectorAll('input[name="permissions"]').forEach(x=>permissions[x.value]=x.checked);
+   button.disabled=true;$('teamInviteStatus').textContent='Generating secure project code…';
+   $('generatedCodePanel').hidden=true;
    try{
-    const {data,error}=await db().functions.invoke('invite-team-member',{body:{project_id:String(d.get('project_id')),email:String(d.get('email')).trim(),role:String(d.get('role')),redirect_to:'https://imohitsheoran.github.io/Replixor/'}});
+    const {data,error}=await db().functions.invoke('create-project-access-code',{body:{
+     project_id:String(d.get('project_id')),role:String(d.get('role')),permissions,
+     expires_in_hours:Number(d.get('expires_in_hours')),max_uses:Number(d.get('max_uses'))
+    }});
     if(error)throw error;
     if(data?.error)throw new Error(data.error);
-    $('teamInviteStatus').textContent='Invitation sent to '+data.email+'. Profile ID: '+(data.profile_id||'created on account setup')+'. Status: invited.';
-    form.reset();await loadTeam(String(d.get('project_id')));
-   }catch(err){$('teamInviteStatus').textContent=err.message||'Invitation failed';}
+    $('generatedAccessCode').textContent=data.code;
+    $('generatedCodePanel').hidden=false;
+    $('teamInviteStatus').textContent='Code generated for '+data.project+'. Role: '+data.role+'. Expires in '+data.expires_in_hours+' hours; maximum uses: '+data.max_uses+'.';
+    await loadTeam(String(d.get('project_id')));
+   }catch(err){$('teamInviteStatus').textContent=err.message||'Could not generate access code.';}
    finally{button.disabled=false;}
+  });
+  $('copyAccessCode').addEventListener('click',async()=>{
+   const code=$('generatedAccessCode').textContent;
+   try{await navigator.clipboard.writeText(code);$('copyAccessCode').textContent='Copied';}
+   catch(err){$('teamInviteStatus').textContent='Copy was blocked by the browser. Select and copy the code manually.';}
   });
   async function loadTeam(projectId){
    if(!projectId){$('teamList').innerHTML='<div class="ws-empty">Select a project to view team members.</div>';return;}
-   const {data,error}=await db().from('team_memberships').select('member_user_id,role,status,created_at').eq('project_id',projectId).order('created_at',{ascending:false});
+   const {data,error}=await db().from('team_memberships').select('member_user_id,role,status,permissions,created_at').eq('project_id',projectId).order('created_at',{ascending:false});
    if(error)throw error;
    if(!data?.length){$('teamList').innerHTML='<div class="ws-empty">No members assigned to this project yet.</div>';return;}
    const ids=[...new Set(data.map(x=>x.member_user_id))];
    const {data:profiles,error:profileError}=await db().from('member_profiles').select('user_id,profile_id,display_name').in('user_id',ids);
    if(profileError)throw profileError;
    const byId=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
-   $('teamList').innerHTML='<table class="ws-table"><thead><tr><th>Profile ID</th><th>Role</th><th>Status</th><th>Assigned</th></tr></thead><tbody>'+data.map(m=>{const p=byId[m.member_user_id]||{};return '<tr><td><b>'+esc(p.profile_id||'Pending profile')+'</b><br>'+esc(p.display_name||'Invited member')+'</td><td>'+esc(m.role.replaceAll('_',' '))+'</td><td>'+esc(m.status)+'</td><td>'+new Date(m.created_at).toLocaleDateString()+'</td></tr>';}).join('')+'</tbody></table>';
+   $('teamList').innerHTML='<table class="ws-table"><thead><tr><th>Profile ID</th><th>Role</th><th>Permissions</th><th>Status</th></tr></thead><tbody>'+data.map(m=>{
+    const p=byId[m.member_user_id]||{},caps=Object.entries(m.permissions||{}).filter(([k,v])=>v).map(([k])=>k.replaceAll('_',' '));
+    return '<tr><td><b>'+esc(p.profile_id||'Pending profile')+'</b><br>'+esc(p.display_name||'Member')+'</td><td>'+esc(m.role.replaceAll('_',' '))+'</td><td>'+esc(caps.join(', ')||'No permissions configured')+'</td><td>'+esc(m.status)+'</td></tr>';
+   }).join('')+'</tbody></table>';
   }
   $('projectSelect').addEventListener('change',e=>{activeProject=e.target.value;const p=projects.find(x=>x.id===activeProject);$('activeProjectName').textContent=p?.name||'Select a project';loadInvestigation().catch(e=>msg(e.message,true));});
   $('runEnvironment').innerHTML='<option value="">No environment selected</option>'+envs.map(e=>'<option value="'+e.id+'">'+esc(e.name)+'</option>').join('');
