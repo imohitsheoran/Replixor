@@ -196,6 +196,7 @@
   if(error)throw error;
   if(data?.error)throw new Error(data.error);
   if(!data?.success||!data.project_id)throw new Error('The access code could not be verified.');
+  window.replixorProfileId=data.profile_id||null;window.replixorJoinedRole=data.role||null;
   setMessage('joinMessage','Access verified. Opening '+data.project+'…');
   const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
   if(sessionError)throw sessionError;
@@ -265,4 +266,4 @@
  }
 })();
 </script>
-<script src="./workspace.js?v=joinfix-20261227b"></script></body></html>
+<script src="./workspace.js?v=profilelink-20261227c"></script></body></html>
