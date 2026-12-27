@@ -123,15 +123,8 @@
   ]);
   if(p.error)throw p.error;if(m.error)throw m.error;
   const profile=p.data,manifest=m.data;
-  document.getElementById('workspaceName').textContent=profile.full_name||user.email;
-  document.getElementById('workspaceCompany').textContent=profile.company||'Personal workspace';
-  document.getElementById('workspaceEmail').textContent=profile.email||user.email;
-  document.getElementById('profileInitial').textContent=(profile.full_name||'R').trim().charAt(0).toUpperCase();
-  document.getElementById('manifestId').textContent=manifest.id;
-  document.getElementById('manifestOS').textContent=manifest.operating_system;
-  document.getElementById('manifestStack').textContent=manifest.technology_stack;
-  document.getElementById('manifestDate').textContent=new Date(manifest.created_at).toLocaleString();
-  showApp('workspace');\n  if(window.initReplixorWorkspace)window.initReplixorWorkspace(user);
+  showApp('workspace');
+  if(window.initReplixorWorkspace)window.initReplixorWorkspace(user);
  }
  document.getElementById('openRegister').addEventListener('click',e=>{e.preventDefault();showApp('register')});
  document.getElementById('cancelRegister').addEventListener('click',closeApp);
