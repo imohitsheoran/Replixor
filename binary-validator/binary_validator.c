@@ -26,6 +26,13 @@ static int check(V v){
   if(z){if(!has(v,(size_t)o+24,z)){out("PE","unknown",pm(m),"unknown","little","rejected","truncated_optional_header");return 2;}unsigned q=u16(v.p+o+24,1);b=q==0x10b?"32":q==0x20b?"64":"unknown";if(!strcmp(b,"unknown")){out("PE","unknown",pm(m),b,"little","rejected","unsupported_optional_header");return 2;}}
   out("PE",z?"executable_or_dll":"COFF_object",pm(m),b,"little","valid_header","header_only");return 0;
  }
+ if(!memcmp(v.p,"MDMP",4)){
+  if(!has(v,0,32)){out("Windows_Minidump","crash_dump","unknown","unknown","little","rejected","truncated_minidump_header");return 2;}
+  uint32_t count=u32(v.p+8,1),rva=u32(v.p+12,1);
+  if(count>65536 || !has(v,(size_t)rva,(size_t)count*12)){out("Windows_Minidump","crash_dump","unknown","unknown","little","rejected","invalid_stream_directory_bounds");return 2;}
+  for(uint32_t i=0;i<count;i++){size_t q=(size_t)rva+(size_t)i*12;uint32_t n=u32(v.p+q+4,1),o=u32(v.p+q+8,1);if(!has(v,o,n)){out("Windows_Minidump","crash_dump","unknown","unknown","little","rejected","stream_out_of_bounds");return 2;}}
+  out("Windows_Minidump","crash_dump","unknown","unknown","little","valid_header","stream_directory_bounds_valid");return 0;
+ }
  if(!memcmp(v.p,"\0asm",4)){if(!has(v,0,8)||u32(v.p+4,1)!=1){out("WASM","module","wasm","32","little","rejected","unsupported_version_or_truncated_header");return 2;}out("WASM","module","wasm","32","little","valid_header","header_only");return 0;}
  uint32_t x=u32(v.p,0);
  if(x==0xfeedface||x==0xfeedfacf||x==0xcefaedfe||x==0xcffaedfe){int le=x==0xcefaedfe||x==0xcffaedfe,b=x==0xfeedfacf||x==0xcffaedfe;size_t h=b?32:28;if(!has(v,0,h)){out("Mach-O","thin","unknown",b?"64":"32",le?"little":"big","rejected","truncated_header");return 2;}uint32_t c=u32(v.p+4,le);out("Mach-O","thin",c==7?"x86":c==0x01000007?"x86_64":c==12?"ARM":c==0x0100000c?"ARM64":"unknown",b?"64":"32",le?"little":"big","valid_header","header_only");return 0;}
