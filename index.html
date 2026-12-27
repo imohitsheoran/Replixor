@@ -135,7 +135,9 @@
    document.getElementById('wsWelcome').textContent='Guest project workspace';
    document.getElementById('wsIdentity').textContent='Temporary access · Sign in or create an account later to retain access across devices.';
    document.getElementById('logoutButton').textContent='End guest session';
+   document.querySelectorAll('.ws-nav button').forEach(b=>{if(['projects','environments','team','agents'].includes(b.dataset.section))b.hidden=true;});
   }else{
+   document.querySelectorAll('.ws-nav button').forEach(b=>b.hidden=false);
    document.getElementById('wsWelcome').textContent='Investigation command centre';
    document.getElementById('logoutButton').textContent='Sign out';
   }
