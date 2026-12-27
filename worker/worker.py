@@ -67,11 +67,32 @@ def decode_function(binary, start, end, name):
     status="complete" if instructions and not unreadable else ("partial" if instructions else "unreadable")
     return {"schema":"replixor.function-facts.v1","function":name,"address":hex(start),"size_bytes":end-start,"instructions":instructions,"calls":sorted(set(calls)),"status":status,"unreadable_ranges":unreadable}
 
+def cached_facts(source_job, target_job):
+    rows=request("/rest/v1/binary_function_facts?select=function_address,function_name,size_bytes,instruction_count,call_targets,facts_storage_path,decode_status,unreadable_ranges&job_id=eq."+urllib.parse.quote(source_job))
+    copied=0
+    for row in rows:
+        q=urllib.parse.quote(row["facts_storage_path"],safe="/")
+        req=urllib.request.Request(URL+"/storage/v1/object/replixor-facts/"+q,headers=HEAD)
+        with urllib.request.urlopen(req,timeout=90) as r: payload=r.read(50*1024*1024+1)
+        if len(payload)>50*1024*1024: raise ValueError("cached_fact_too_large")
+        rel=target_job+"/"+row["function_address"].replace("0x","")+".json"
+        upload(rel,payload)
+        newrow={k:v for k,v in row.items() if k!="facts_storage_path"}
+        newrow.update({"job_id":target_job,"facts_storage_path":rel})
+        request("/rest/v1/binary_function_facts","POST",newrow,{"Prefer":"return=minimal"})
+        copied+=1
+    return copied
+
 def process(job):
     jid=job["id"]
     patch_job(jid,{"status":"decoding"})
     with tempfile.TemporaryDirectory(prefix="replixor-") as td:
         binary=os.path.join(td,"input.bin"); sha=download(job["storage_path"],binary)
+        prior=request("/rest/v1/binary_analysis_jobs?select=id,status&binary_sha256=eq."+sha+"&status=in.(complete,partial)&id=neq."+jid+"&limit=1")
+        if prior:
+            copied=cached_facts(prior[0]["id"],jid)
+            patch_job(jid,{"binary_sha256":sha,"cache_source_job_id":prior[0]["id"],"status":"complete" if copied else "partial","validation_report":{"cache_hit":True,"source_job_id":prior[0]["id"],"function_facts_reused":copied}})
+            return
         ident=subprocess.run(["objdump","-f",binary],capture_output=True,text=True,timeout=30)
         if ident.returncode or "elf64-x86-64" not in ident.stdout.lower():
             patch_job(jid,{"status":"rejected","validation_status":"unsupported","rejection_reason":"native_worker_supports_elf64_x86_64_only","binary_sha256":sha})
