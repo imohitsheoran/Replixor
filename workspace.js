@@ -18,7 +18,7 @@
  async function refresh(){
   [projects,envs]=await Promise.all([rows('projects'),rows('workspace_environments')]);
   $('statProjects').textContent=projects.length;$('statEnvs').textContent=envs.length;
-  renderProjects();renderEnvs();fillProjectSelect();
+  renderProjects();renderEnvs();fillProjectSelect();\n  $('runEnvironment').innerHTML='<option value="">No environment selected</option>'+envs.map(e=>'<option value="'+e.id+'">'+esc(e.name)+'</option>').join('');
   const [runs,claims,evidence]=await Promise.all([rows('investigation_runs'),rows('investigation_claims'),rows('investigation_evidence')]);
   $('statRuns').textContent=runs.length;$('statEvidence').textContent=evidence.length;\n  $('verdictClaim').innerHTML='<option value="">Select claim</option>'+claims.map(c=>'<option value="'+c.id+'">'+esc(c.claim_text.slice(0,100))+'</option>').join('');
   $('recentRuns').innerHTML=runs.slice(0,5).map(r=>'<tr><td>'+esc(r.run_name)+'</td><td>'+esc(r.run_status)+'</td><td>'+new Date(r.created_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="3">No run records yet.</td></tr>';
