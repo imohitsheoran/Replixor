@@ -34,7 +34,7 @@
 .storage-dot{width:8px;height:8px;border-radius:50%;background:#26965a}
 @media(max-width:650px){.app-fields,.workspace-grid{grid-template-columns:1fr}.app-field.full{grid-column:auto}.manifest dl{grid-template-columns:1fr;gap:3px}.manifest dd{margin-bottom:10px}.app-head{align-items:flex-start}}
 </style><link rel="stylesheet" href="./workspace.css"></head><body>
-<header class="top"><div class="wrap"><nav><a class="brand" href="#home"><span class="mark">R</span> REPLIXOR</a><div class="links"><a href="#home">Home</a><a href="#about">About</a><a href="#capabilities">Capabilities</a><a href="#vision">Vision</a><a href="#feedback">Feedback</a></div><a class="btn navbtn" href="#register" id="openRegister">Create workspace ↗</a></nav></div></header>
+<header class="top"><div class="wrap"><nav><a class="brand" href="#home"><span class="mark">R</span> REPLIXOR</a><div class="links"><a href="#home">Home</a><a href="#about">About</a><a href="#capabilities">Capabilities</a><a href="#vision">Vision</a><a href="#feedback">Feedback</a></div><div style="display:flex;gap:10px;align-items:center"><a class="btn alt navbtn" href="#join" id="openJoin">Join project</a><a class="btn navbtn" href="#register" id="openRegister">Create workspace ↗</a></div></nav></div></header>
 <main><section class="hero" id="home"><div class="wrap heroGrid"><div><span class="tag">A new perspective on software reliability</span><h1>Understand the failure. <span>Trust the evidence.</span></h1><p class="lead">REPLIXOR is building a software investigation platform that helps teams understand what happened inside a program, examine failures at the binary level, and connect every finding to verifiable evidence.</p><div class="actions"><a class="btn" href="#about">Discover REPLIXOR ↗</a><a class="btn alt" href="#feedback">Share your thoughts</a></div><p class="note">Built around one principle: every conclusion should have evidence.</p></div><div class="orb" aria-label="REPLIXOR investigation layers"><div class="core">REPLIXOR<small>INVESTIGATE · VERIFY</small></div><span class="node n1">Binary intelligence</span><span class="node n2">Runtime insight</span><span class="node n3">Evidence layer</span><span class="node n4">Clear outcomes</span></div></div></section>
 <section class="sage" id="about"><div class="wrap grid2"><div class="darkcard"><strong>R.</strong><div><span class="tag" style="background:#315f4b;color:#e4f0e6">About the platform</span><p>Software failures should be understood — not merely reported.</p></div></div><div><div class="kicker">What is REPLIXOR?</div><h2>Turning complex software behaviour into understandable evidence.</h2><p class="muted">When software crashes or behaves unexpectedly, teams often need to connect scattered clues across binaries, execution environments, runtime events and test results. REPLIXOR is being designed to bring those pieces together in one structured investigation workflow.</p><p class="muted">Its approach combines deterministic binary analysis, controlled execution, evidence management and independent verification. The goal is to make technical findings easier to inspect and easier to trust — for engineers and decision-makers alike.</p><div class="pills"><span class="pill">Binary-first investigation</span><span class="pill">Evidence-led conclusions</span><span class="pill">Reproducibility</span><span class="pill">Independent verification</span></div></div></div></section>
 <section id="capabilities"><div class="wrap"><div style="max-width:680px;margin-bottom:36px"><div class="kicker">Core capabilities</div><h2>Designed to connect every part of an investigation.</h2><p class="muted">REPLIXOR's planned capabilities focus on making software failures traceable, reproducible and supported by evidence.</p></div><div class="features"><article class="feature"><div class="ico">⌘</div><h3>Binary Intelligence</h3><p>Inspect executable structure and extract facts directly from compiled binaries.</p></article><article class="feature"><div class="ico">◎</div><h3>Crash Investigation</h3><p>Organise crash observations, locations and related runtime information.</p></article><article class="feature"><div class="ico">↻</div><h3>Reproducible Execution</h3><p>Work towards repeatable runs with recorded inputs and environment details.</p></article><article class="feature"><div class="ico">⌁</div><h3>Runtime Understanding</h3><p>Connect observed execution behaviour with the program's static structure.</p></article><article class="feature"><div class="ico">◇</div><h3>Evidence Verification</h3><p>Evaluate whether claims are supported by sufficient, consistent and traceable evidence.</p></article><article class="feature"><div class="ico">▤</div><h3>Clear Visual Reports</h3><p>Present complex findings without hiding uncertainty or limitations.</p></article></div></div></section>
@@ -73,6 +73,8 @@
    <div class="app-field full"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
   </div><div class="app-actions"><button class="btn" type="submit">Sign in ↗</button><button class="btn alt" type="button" id="backToRegister">Create an account</button></div><div class="app-message" id="loginMessage" role="status" aria-live="polite"></div><p class="hint"><a href="#" id="forgotPassword" style="color:var(--pink);font-weight:800">Forgot password?</a></p></form>
  </div>
+ <div id="joinView" class="app-panel" hidden><div class="kicker">Project access</div><h1>Join a REPLIXOR project.</h1><p class="lead">Paste the access code shared by your project leader. Your role and permissions will be applied automatically.</p><form id="joinCodeForm"><div class="app-fields"><div class="app-field full"><label for="joinProjectCode">Project access code</label><input id="joinProjectCode" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="RXJ-..." required></div></div><div class="app-actions"><button class="btn" type="submit">Verify & join project ↗</button><button class="btn alt" type="button" id="joinBackHome">Back to homepage</button></div><div class="app-message" id="joinMessage" role="status" aria-live="polite"></div></form><p class="hint">You need a REPLIXOR account to receive project access. No email is required from the project leader when assigning a role.</p><p class="hint">New here? <a href="#" id="joinCreateAccount" style="color:var(--pink);font-weight:800">Create account</a> · Already registered? <a href="#" id="joinSignIn" style="color:var(--pink);font-weight:800">Sign in</a></p></div>
+
  <div id="workspaceView" class="workspace" hidden>
   <div class="ws-shell"><aside class="ws-side"><div class="ws-brand">REPLIXOR / WORKSPACE</div><div class="ws-nav">
    <button class="active" data-section="overview">◫ Overview</button><button data-section="projects">▣ Projects</button><button data-section="environments">▦ Environments</button><button data-section="team">♙ Team</button><button data-section="agents">✳ AI agents</button><button data-section="investigation">⌕ Investigation</button><button data-section="evidence">◇ Evidence & claims</button>
@@ -100,13 +102,15 @@
  const registerView=document.getElementById('registerView');
  const loginView=document.getElementById('loginView');
  const workspaceView=document.getElementById('workspaceView');
+ const joinView=document.getElementById('joinView');
+ let pendingJoinCode=null;
  let supabase=null;
  const config=window.REPLIXOR_SUPABASE||{};
  const configured=Boolean(window.supabase&&window.supabase.createClient&&config.url&&config.anonKey&&!config.url.includes('YOUR_')&&!config.anonKey.includes('YOUR_'));
  if(configured){supabase=window.supabase.createClient(config.url,config.anonKey);window.replixorClient=supabase;}
  function showApp(view){
   document.body.classList.add('app-mode');app.classList.add('active');
-  registerView.hidden=view!=='register';loginView.hidden=view!=='login';workspaceView.hidden=view!=='workspace';
+  registerView.hidden=view!=='register';loginView.hidden=view!=='login';joinView.hidden=view!=='join';workspaceView.hidden=view!=='workspace';
   window.scrollTo(0,0);
  }
  function closeApp(){app.classList.remove('active');document.body.classList.remove('app-mode');}
@@ -127,6 +131,29 @@
   if(window.initReplixorWorkspace)window.initReplixorWorkspace(user);
  }
  document.getElementById('openRegister').addEventListener('click',e=>{e.preventDefault();showApp('register')});
+ document.getElementById('openJoin').addEventListener('click',e=>{e.preventDefault();showApp('join')});
+ document.getElementById('joinBackHome').addEventListener('click',closeApp);
+ document.getElementById('joinCreateAccount').addEventListener('click',e=>{e.preventDefault();showApp('register')});
+ document.getElementById('joinSignIn').addEventListener('click',e=>{e.preventDefault();showApp('login')});
+ async function redeemProjectCode(code){
+  if(!requireConfig('joinMessage'))return;
+  const {data,error}=await supabase.functions.invoke('redeem-project-access-code',{body:{code}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  if(!data?.success||!data.project_id)throw new Error('The access code could not be verified.');
+  setMessage('joinMessage','Access verified. Opening '+data.project+'…');
+  window.location.href='/?project='+encodeURIComponent(data.project_id);
+ }
+ document.getElementById('joinCodeForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const code=document.getElementById('joinProjectCode').value.trim().toUpperCase();
+  if(!code)return;
+  if(!requireConfig('joinMessage'))return;
+  const {data}=await supabase.auth.getSession();
+  if(!data.session){pendingJoinCode=code;showApp('login');setMessage('loginMessage','Sign in to activate your project code. New members can create an account first.');return;}
+  const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+  try{await redeemProjectCode(code);}catch(err){setMessage('joinMessage',err.message||'Could not join project.',true);}finally{button.disabled=false;}
+ });
  document.getElementById('cancelRegister').addEventListener('click',closeApp);
  document.getElementById('backHome').addEventListener('click',e=>{e.preventDefault();closeApp()});
  document.getElementById('showLogin').addEventListener('click',e=>{e.preventDefault();showApp('login')});
@@ -152,7 +179,7 @@
   if(!form.reportValidity()||!requireConfig('loginMessage'))return;
   const email=document.getElementById('loginEmail').value.trim().toLowerCase(),password=document.getElementById('loginPassword').value;
   const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Signing in…';
-  try{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await loadWorkspace(data.user);}
+  try{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;if(pendingJoinCode){const code=pendingJoinCode;pendingJoinCode=null;showApp('join');document.getElementById('joinProjectCode').value=code;await redeemProjectCode(code);}else{await loadWorkspace(data.user);}}
   catch(err){setMessage('loginMessage',err.message||'Sign in failed. Please try again.',true);}
   finally{button.disabled=false;button.textContent='Sign in ↗';}
  });
