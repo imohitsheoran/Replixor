@@ -1,0 +1,18 @@
+services:
+  replixor-elf-worker:
+    build: .
+    restart: unless-stopped
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      POLL_SECONDS: ${POLL_SECONDS:-5}
+      MAX_BINARY_BYTES: ${MAX_BINARY_BYTES:-209715200}
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    cpus: 2
