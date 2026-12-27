@@ -56,3 +56,14 @@ For stripped binaries, `function` may be the address string. A function with a b
 
 ## Important operational note
 The current upload endpoint creates a queued job. It does not yet process that job. The database now contains a leased parallel function-task queue and a credit reservation/settlement foundation, but no function tasks are populated until the ELF function extractor exists. The decoder worker must be implemented, deployed and tested before the UI can truthfully show decoded functions or mark a job complete. Credit amounts are not priced or granted automatically yet; reserve/settle RPCs require an authenticated job owner, and administrative grants require service_role. Supabase project-wide upload limits may also cap uploads below the bucket's 200 MiB setting; verify the global Storage limit in project settings before relying on files above the current project cap.
+
+## Universal format validation expansion
+
+The original ELF64/x86-64 decoder scope is now a downstream capability, not the universal intake restriction. Intake identifies format first and routes to a format-specific validator:
+- ELF (including ET_CORE), PE/COFF, Mach-O thin/FAT, WebAssembly, Windows minidump.
+- Browser upload precheck recognizes known signatures only; the backend must perform authoritative structural validation.
+- Unknown signatures are rejected. A recognized signature is not proof of structural validity or safety.
+- The first C99 prototype is in `binary-validator/binary_validator.c`; it currently performs bounded header checks only. It is not production-complete.
+- Job rows now have detected format/kind/architecture/bitness/endianness, validation status, and a JSON validation report.
+
+Format-specific instruction decoding remains separate: ELF x86-64, PE x86/x64/ARM64, Mach-O supported CPU families, and WASM need their own decoder/metadata adapters. Core dumps and minidumps are crash artifacts, not executable modules; their memory/module readers must be separate from executable instruction decoding.
