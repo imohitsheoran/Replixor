@@ -110,7 +110,7 @@
     $('generatedCodePanel').hidden=false;
     $('teamInviteStatus').textContent='Code generated for '+data.project+'. Role: '+data.role+'. Expires in '+data.expires_in_hours+' hours; maximum uses: '+data.max_uses+'.';
     await loadTeam(String(d.get('project_id')));
-   }catch(err){$('teamInviteStatus').textContent=err.message||'Could not generate access code.';}
+   }catch(err){let detail=err.message||'Could not generate access code.';try{if(err.context&&typeof err.context.json==='function'){const body=await err.context.json();detail=body.detail?body.error+': '+body.detail:(body.error||body.message||detail);}}catch(parseError){}$('teamInviteStatus').textContent=detail;}
    finally{button.disabled=false;}
   });
   $('copyAccessCode').addEventListener('click',async()=>{
