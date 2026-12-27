@@ -49,7 +49,7 @@
   });
  }
  function renderEnvs(){const list=$('environmentList');list.innerHTML=envs.length?'<table class="ws-table"><thead><tr><th>Environment</th><th>OS / Arch</th><th>Execution</th><th>Runtime</th></tr></thead><tbody>'+envs.map(e=>'<tr><td><b>'+esc(e.name)+'</b></td><td>'+esc(e.operating_system)+' / '+esc(e.architecture)+'</td><td>'+esc(e.execution_mode)+'</td><td>'+esc(e.runtime||'—')+'</td></tr>').join('')+'</tbody></table>':'<div class="ws-empty">No environment profiles yet. Add a manifest to define the target context.</div>'}
- function fillProjectSelect(){const html='<option value="">Select project</option>'+projects.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');['projectSelect','runProject','claimProject','evidenceProject','teamProject'].forEach(id=>{if($(id))$(id).innerHTML=html});}
+ function fillProjectSelect(){const html='<option value="">Select project</option>'+projects.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');['projectSelect','runProject','claimProject','evidenceProject','teamProject','binaryProject'].forEach(id=>{if($(id))$(id).innerHTML=html});}
  async function refresh(){
   [projects,envs]=await Promise.all([rows('projects'),rows('workspace_environments')]);
   $('statProjects').textContent=projects.length;$('statEnvs').textContent=envs.length;
@@ -78,8 +78,53 @@
   $('projectVerdicts').innerHTML=(verdicts.data||[]).map(v=>'<tr><td>'+esc(v.verdict)+'</td><td>'+esc(v.rationale)+'</td><td>'+new Date(v.created_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="3">No verdicts recorded.</td></tr>';
  }
  function bindForm(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const b=form.querySelector('button[type=submit]');b.disabled=true;try{await fn(new FormData(form));form.reset();await refresh();msg('Saved successfully.');}catch(err){msg(err.message||'Could not save record.',true)}finally{b.disabled=false}})}
+ async function loadBinaryJobs(projectId){
+  const host=$('binaryJobList');if(!host)return;
+  if(!projectId){host.innerHTML='<div class="ws-empty">Select a project to view binary jobs.</div>';return;}
+  const {data,error}=await db().from('binary_analysis_jobs').select('id,original_filename,file_size_bytes,expected_signal,status,rejection_reason,created_at').eq('project_id',projectId).order('created_at',{ascending:false}).limit(50);
+  if(error)throw error;
+  host.innerHTML=data?.length?'<table class="ws-table"><thead><tr><th>Binary</th><th>Size</th><th>Signal</th><th>Status</th><th>Queued</th></tr></thead><tbody>'+data.map(j=>'<tr><td><b>'+esc(j.original_filename)+'</b>'+(j.rejection_reason?'<br><small>'+esc(j.rejection_reason)+'</small>':'')+'</td><td>'+ (j.file_size_bytes/1048576).toFixed(1)+' MB</td><td>'+esc(j.expected_signal)+'</td><td>'+esc(j.status)+'</td><td>'+new Date(j.created_at).toLocaleString()+'</td></tr>').join('')+'</tbody></table>':'<div class="ws-empty">No binary analysis jobs for this project yet.</div>';
+ }
+ function bindBinaryUpload(){
+  const form=$('binaryUploadForm');if(!form||form.dataset.bound)return;form.dataset.bound='1';
+  $('binaryProject').addEventListener('change',e=>loadBinaryJobs(e.target.value).catch(err=>setBinaryStatus(err.message,true)));
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();
+   const file=$('binaryFile').files?.[0],projectId=$('binaryProject').value;
+   if(!file||!projectId)return;
+   const maxBytes=Number(window.REPLIXOR_SUPABASE?.maxBinaryUploadBytes||209715200);
+   const button=form.querySelector('button[type=submit]');
+   const set=(message,bad=false)=>setBinaryStatus(message,bad);
+   if(file.size<=0){set('The selected file is empty.',true);return;}
+   if(file.size>maxBytes){set('File exceeds the configured '+(maxBytes/1048576).toFixed(0)+' MB upload limit.',true);return;}
+   button.disabled=true;button.textContent='Checking ELF header…';
+   try{
+    const magic=new Uint8Array(await file.slice(0,4).arrayBuffer());
+    if(magic.length!==4||magic[0]!==0x7f||magic[1]!==0x45||magic[2]!==0x4c||magic[3]!==0x46)throw new Error('Rejected: file does not have the ELF magic bytes. No job was created.');
+    const objectName=crypto.randomUUID()+'-'+file.name.replace(/[^A-Za-z0-9._-]/g,'_').slice(0,100);
+    const path=projectId+'/'+user.id+'/'+objectName;
+    button.textContent='Uploading privately…';set('Uploading binary to private storage…');
+    const {error:uploadError}=await db().storage.from('replixor-binaries').upload(path,file,{contentType:'application/octet-stream',upsert:false});
+    if(uploadError)throw uploadError;
+    button.textContent='Creating analysis job…';
+    const d=new FormData(form);
+    const {data:job,error:jobError}=await db().from('binary_analysis_jobs').insert({
+     project_id:projectId,user_id:user.id,storage_path:path,original_filename:file.name,
+     file_size_bytes:file.size,crash_input:String(d.get('crash_input')||'').trim(),
+     expected_signal:String(d.get('expected_signal')||'UNKNOWN'),status:'queued'
+    }).select('id').single();
+    if(jobError){await db().storage.from('replixor-binaries').remove([path]);throw jobError;}
+    set('Queued successfully. Job ID: '+job.id+'. Backend ELF64/x86-64 validation and instruction decoding are the next processing stage.');
+    $('binaryFile').value='';form.querySelector('textarea[name=crash_input]').value='';
+    await loadBinaryJobs(projectId);
+   }catch(err){set(err.message||'Binary upload failed.',true);}
+   finally{button.disabled=false;button.textContent='Upload binary and queue analysis';}
+  });
+ }
+ function setBinaryStatus(message,isError=false){const el=$('binaryUploadStatus');if(el){el.textContent=message;el.style.color=isError?'#b4235a':'var(--forest2)';}}
  function init(u){
   user=u;
+  bindBinaryUpload();
   document.querySelectorAll('.ws-nav button').forEach(b=>b.onclick=()=>setSection(b.dataset.section));
   if(window.replixorJoinedProjectId){
    (async()=>{
@@ -95,6 +140,8 @@
      $('statProjects').textContent='1';
      setSection('investigation');
      await loadInvestigation();
+     if($('binaryProject'))$('binaryProject').value=projectId;
+     await loadBinaryJobs(projectId);
      msg('You joined '+(project.name||'the assigned project')+'. Your assigned workspace is ready.');
     }catch(err){msg('Project access was granted, but the workspace could not load: '+(err.message||'Unknown error'),true);}
    })();
@@ -151,7 +198,7 @@
     return '<tr><td><b>'+esc(p.profile_id||'Pending profile')+'</b><br>'+esc(p.display_name||'Member')+'</td><td>'+esc(m.role.replaceAll('_',' '))+'</td><td>'+esc(caps.join(', ')||'No permissions configured')+'</td><td>'+esc(m.status)+'</td></tr>';
    }).join('')+'</tbody></table>';
   }
-  $('projectSelect').addEventListener('change',e=>{activeProject=e.target.value;const p=projects.find(x=>x.id===activeProject);$('activeProjectName').textContent=p?.name||'Select a project';loadInvestigation().catch(e=>msg(e.message,true));});
+  $('projectSelect').addEventListener('change',e=>{activeProject=e.target.value;const p=projects.find(x=>x.id===activeProject);$('activeProjectName').textContent=p?.name||'Select a project';if($('binaryProject'))$('binaryProject').value=activeProject;loadInvestigation().catch(e=>msg(e.message,true));loadBinaryJobs(activeProject).catch(e=>setBinaryStatus(e.message,true));});
   $('runEnvironment').innerHTML='<option value="">No environment selected</option>'+envs.map(e=>'<option value="'+e.id+'">'+esc(e.name)+'</option>').join('');
   refresh().then(()=>{const q=new URLSearchParams(location.search).get('project');if(q&&projects.some(p=>p.id===q)){$('projectSelect').value=q;activeProject=q;setSection('investigation');loadInvestigation()}});
   setSection('overview');
