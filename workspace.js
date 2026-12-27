@@ -81,6 +81,24 @@
  function init(u){
   user=u;
   document.querySelectorAll('.ws-nav button').forEach(b=>b.onclick=()=>setSection(b.dataset.section));
+  if(user.is_anonymous&&window.replixorJoinedProjectId){
+   (async()=>{
+    try{
+     const projectId=window.replixorJoinedProjectId;
+     const {data:project,error}=await db().from('projects').select('*').eq('id',projectId).single();
+     if(error)throw error;
+     projects=[project];activeProject=projectId;
+     fillProjectSelect();
+     $('projectSelect').value=projectId;
+     $('activeProjectName').textContent=project.name||'Assigned project';
+     $('statProjects').textContent='1';
+     setSection('investigation');
+     await loadInvestigation();
+     msg('You joined '+(project.name||'the assigned project')+'. Your assigned workspace is ready.');
+    }catch(err){msg('Project access was granted, but the workspace could not load: '+(err.message||'Unknown error'),true);}
+   })();
+   return;
+  }
   bindForm('projectForm',async d=>add('projects',{name:String(d.get('name')).trim(),description:String(d.get('description')||'').trim(),target_type:String(d.get('target_type'))}));
   bindForm('environmentForm',async d=>add('workspace_environments',{name:String(d.get('name')).trim(),operating_system:String(d.get('os')),architecture:String(d.get('arch')),execution_mode:String(d.get('mode')),runtime:String(d.get('runtime')||'')}));
   bindForm('runForm',async d=>add('investigation_runs',{project_id:d.get('project_id'),environment_id:d.get('environment_id')||null,run_name:String(d.get('run_name')).trim(),run_status:String(d.get('run_status')),notes:String(d.get('notes')||'')}));
