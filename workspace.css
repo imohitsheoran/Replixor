@@ -94,3 +94,9 @@
 .ws-btn.danger:hover{background:#fce0e9}
 .ws-btn.danger:disabled{opacity:.6;cursor:wait}
 @media(max-width:560px){.ws-project-actions{display:flex;gap:6px}.ws-project-actions .ws-btn{padding:8px 10px;font-size:.75rem}}
+
+.ws-inline-code{display:grid;gap:7px;min-width:180px;max-width:300px;margin-top:9px;padding:10px;border:1px solid #c9dccb;background:#eff6ed;border-radius:10px;white-space:normal}
+.ws-inline-code small{font-size:.65rem;font-weight:900;letter-spacing:.06em;color:var(--forest2)}
+.ws-inline-code strong{font:800 .85rem ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;color:var(--forest)}
+.ws-inline-code .ws-btn{justify-self:start}
+@media(max-width:560px){.ws-inline-code{min-width:0;max-width:220px}}
