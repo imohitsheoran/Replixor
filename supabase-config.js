@@ -3,5 +3,6 @@
 // NEVER put a service_role key or database password in this file.
 window.REPLIXOR_SUPABASE = {
   url: "https://nlsrkzlsnpimdhzwuogv.supabase.co",
-  anonKey: "sb_publishable_jNq3olrqDeYlcKGIFv2_3w_UoNtGBU0"
-  maxBinaryUploadBytes: 209715200\n};
+  anonKey: "sb_publishable_jNq3olrqDeYlcKGIFv2_3w_UoNtGBU0",
+  maxBinaryUploadBytes: 209715200
+};
