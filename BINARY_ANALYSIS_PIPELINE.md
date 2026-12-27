@@ -43,12 +43,16 @@ For stripped binaries, `function` may be the address string. A function with a b
 - [x] Job row created after successful private upload; failed row insert triggers storage cleanup.
 - [x] Expected signal and optional crash input stored with job.
 - [x] Per-function facts registry table and private facts bucket created.
-- [ ] Backend ELF64/x86-64 validator and worker.
+- [ ] Backend ELF64/x86-64 validator and decoder worker.
 - [ ] Function/symbol/section extraction.
 - [ ] x86-64 instruction decoder.
 - [ ] Per-function JSON facts writer and unreadable-range handling.
 - [ ] SHA-256 cache lookup and same-binary reuse.
+- [x] Parallel function-task queue schema with leased claims (`SKIP LOCKED`) and worker-owned completion.
+- [x] REPLIXOR Credits account, immutable ledger, per-job reservation, idempotent settlement, and service-role grant RPCs.
+- [ ] Credit pricing/rates and user-facing purchase/top-up flow (deferred until benchmark data exists).
+- [ ] Worker deployment and end-to-end acceptance tests.
 - [ ] Acceptance tests with known ELF64, stripped ELF64, PE, ELF32, malformed/packed bytes and duplicate upload.
 
 ## Important operational note
-The current upload endpoint creates a queued job. It does not yet process that job. The decoder worker must be deployed and tested before the UI can truthfully show decoded functions or mark a job complete. Supabase project-wide upload limits may also cap uploads below the bucket's 200 MiB setting; verify the global Storage limit in project settings before relying on files above the current project cap.
+The current upload endpoint creates a queued job. It does not yet process that job. The database now contains a leased parallel function-task queue and a credit reservation/settlement foundation, but no function tasks are populated until the ELF function extractor exists. The decoder worker must be implemented, deployed and tested before the UI can truthfully show decoded functions or mark a job complete. Credit amounts are not priced or granted automatically yet; reserve/settle RPCs require an authenticated job owner, and administrative grants require service_role. Supabase project-wide upload limits may also cap uploads below the bucket's 200 MiB setting; verify the global Storage limit in project settings before relying on files above the current project cap.
