@@ -144,7 +144,7 @@
   const metadata={full_name:String(d.get('name')).trim(),company:String(d.get('company')).trim(),operating_system:String(d.get('os')),technology_stack:String(d.get('stack')).trim()};
   const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Creating account…';
   try{
-   const {data,error}=await supabase.auth.signUp({email:String(d.get('email')).trim().toLowerCase(),password,options:{data:metadata}});
+   const {data,error}=await supabase.auth.signUp({email:String(d.get('email')).trim().toLowerCase(),password,options:{data:metadata,emailRedirectTo:'https://imohitsheoran.github.io/Replixor/'}});
    if(error)throw error;form.reset();
    if(data.session){setMessage('registerMessage','Account created. Preparing your workspace…');await loadWorkspace(data.session.user);}
    else{showApp('login');setMessage('loginMessage','Registration received. Check your email for the verification link, then sign in.');}
