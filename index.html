@@ -43,12 +43,12 @@
 <section class="sage" id="feedback"><div class="wrap feedbackGrid"><div><div class="kicker">Let's hear from you</div><h2>Help shape the future of REPLIXOR.</h2><p class="muted">Your perspective matters. Tell us what you think about the platform, which problems you would like it to solve, or what you would improve.</p><p class="muted">Have a product idea, a question or a suggestion? Share it with us using the form.</p></div><form id="feedbackForm"><div class="fields"><div class="field"><label for="name">Your name</label><input id="name" name="name" placeholder="Enter your name" required></div><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" placeholder="you@example.com" required></div><div class="field full"><label for="type">Feedback type</label><select id="type" name="type" required><option value="" disabled selected>Select a topic</option><option>General feedback</option><option>Product suggestion</option><option>Feature request</option><option>Partnership / collaboration</option><option>Question</option></select></div><div class="field full"><label for="message">Your message</label><textarea id="message" name="message" placeholder="Tell us what you think..." required></textarea></div></div><div class="formfoot"><span class="hint">Demo form only. Connect a backend or form service to receive and store submissions.</span><button class="btn" type="submit">Submit feedback ↗</button></div><div class="status" id="status" role="status" aria-live="polite"></div></form></div></section></main>
 <section id="authApp" aria-label="REPLIXOR account and workspace">
  <div class="workspace">
-  <div class="app-head"><a class="brand" href="#" id="backHome"><span class="mark">R</span> REPLIXOR</a><span class="storage-pill"><span class="storage-dot"></span> Local database</span></div>
+  <div class="app-head"><a class="brand" href="#" id="backHome"><span class="mark">R</span> REPLIXOR</a><span class="storage-pill"><span class="storage-dot"></span> Supabase cloud</span></div>
  </div>
  <div id="registerView" class="app-panel">
   <div class="kicker">Create your account</div>
   <h1>Set up your REPLIXOR workspace.</h1>
-  <p class="lead">Register your profile. REPLIXOR will create a starter environment manifest for your workspace.</p>
+  <p class="lead">Create your secure REPLIXOR account and cloud workspace.</p>
   <form id="registerForm">
    <div class="app-fields">
     <div class="app-field"><label for="regName">Full name</label><input id="regName" name="name" autocomplete="name" placeholder="Your name" required></div>
@@ -62,156 +62,117 @@
    <div class="app-actions"><button class="btn" type="submit">Create my workspace ↗</button><button class="btn alt" type="button" id="cancelRegister">Back to homepage</button></div>
    <div class="app-message" id="registerMessage" role="status" aria-live="polite"></div>
   </form>
-  <p class="hint">This first version stores your profile on this browser only. It does not create a cloud account or sync data across devices.</p><p class="hint">Already registered on this browser? <a href="#" id="showLogin" style="color:var(--pink);font-weight:800">Sign in</a></p>
+  <p class="hint">Your account is managed by Supabase Authentication. Your profile and environment manifest are protected by database row-level security.</p><p class="hint">Already registered on this browser? <a href="#" id="showLogin" style="color:var(--pink);font-weight:800">Sign in</a></p>
  </div>
 
  <div id="loginView" class="app-panel" hidden>
   <div class="kicker">Welcome back</div><h1>Open your workspace.</h1>
-  <p class="lead">Sign in to the profile saved in this browser.</p>
+  <p class="lead">Sign in to access your cloud workspace from any device.</p>
   <form id="loginForm"><div class="app-fields">
    <div class="app-field full"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" required></div>
    <div class="app-field full"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
-  </div><div class="app-actions"><button class="btn" type="submit">Sign in ↗</button><button class="btn alt" type="button" id="backToRegister">Create an account</button></div><div class="app-message" id="loginMessage" role="status" aria-live="polite"></div></form>
+  </div><div class="app-actions"><button class="btn" type="submit">Sign in ↗</button><button class="btn alt" type="button" id="backToRegister">Create an account</button></div><div class="app-message" id="loginMessage" role="status" aria-live="polite"></div><p class="hint"><a href="#" id="forgotPassword" style="color:var(--pink);font-weight:800">Forgot password?</a></p></form>
  </div>
  <div id="workspaceView" class="workspace" hidden>
   <div class="workspace-head"><div><div class="kicker">Personal workspace</div><h1 class="workspace-title">Welcome, <span id="workspaceName"></span>.</h1><p class="muted">Your REPLIXOR workspace is ready.</p></div><button class="btn alt" id="logoutButton" type="button">Sign out</button></div>
   <div class="workspace-grid">
    <article class="workspace-card"><div class="kicker">Profile</div><div class="big" id="profileInitial">R</div><h3 id="workspaceCompany"></h3><p id="workspaceEmail"></p></article>
    <article class="workspace-card"><div class="kicker">Environment</div><div class="big">01</div><h3>Starter manifest</h3><p>Your initial environment profile has been created.</p></article>
-   <article class="workspace-card"><div class="kicker">Storage</div><div class="big">Local</div><h3>IndexedDB</h3><p>Saved in this browser, independent of a server.</p></article>
+   <article class="workspace-card"><div class="kicker">Storage</div><div class="big">Cloud</div><h3>Supabase</h3><p>Your account data is stored securely with row-level access policies.</p></article>
   </div>
   <div class="manifest"><div class="kicker">Virtual environment manifest</div><h2 style="font-size:1.7rem">Environment profile</h2><p class="muted">This is the starting configuration. Environment isolation and execution controls will be added as separate capabilities.</p>
-   <dl><dt>Manifest ID</dt><dd id="manifestId"></dd><dt>Operating system</dt><dd id="manifestOS"></dd><dt>Technology stack</dt><dd id="manifestStack"></dd><dt>Created</dt><dd id="manifestDate"></dd><dt>Storage location</dt><dd>Browser IndexedDB · REPLIXOR_LOCAL</dd></dl>
+   <dl><dt>Manifest ID</dt><dd id="manifestId"></dd><dt>Operating system</dt><dd id="manifestOS"></dd><dt>Technology stack</dt><dd id="manifestStack"></dd><dt>Created</dt><dd id="manifestDate"></dd><dt>Storage location</dt><dd>Supabase PostgreSQL · Row Level Security</dd></dl>
   </div>
-  <p class="hint" style="margin-top:18px">Local prototype: clearing this browser's site data will remove this local profile. Do not use a production password here; server-backed authentication is not configured.</p>
+  <p class="hint" style="margin-top:18px">Your cloud account remains available across devices. Sign out on shared devices.</p>
  </div>
 </section>
 
 <footer><div class="wrap foot"><div><a class="brand" href="#home"><span class="mark">R</span> REPLIXOR</a><small style="display:block;margin-top:7px">Understand the failure. Trust the evidence.</small></div><div class="footlinks"><a href="#about">About</a><a href="#capabilities">Capabilities</a><a href="#feedback">Feedback</a></div><small>© <span id="year"></span> REPLIXOR. All rights reserved.</small></div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;document.getElementById('status').textContent='Thanks for sharing your feedback. This demo does not send feedback to a server.';e.currentTarget.reset()});</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 <script>
 (function(){
- const DB_NAME='REPLIXOR_LOCAL',DB_VERSION=1;
- const authApp=document.getElementById('authApp');
+ const app=document.getElementById('authApp');
  const registerView=document.getElementById('registerView');
- const workspaceView=document.getElementById('workspaceView');
  const loginView=document.getElementById('loginView');
- const message=document.getElementById('registerMessage');
- let dbPromise;
- function openDB(){
-  if(dbPromise)return dbPromise;
-  dbPromise=new Promise((resolve,reject)=>{
-   const req=indexedDB.open(DB_NAME,DB_VERSION);
-   req.onupgradeneeded=()=>{
-    const db=req.result;
-    if(!db.objectStoreNames.contains('users')){
-     const users=db.createObjectStore('users',{keyPath:'id'});
-     users.createIndex('email','email',{unique:true});
-    }
-    if(!db.objectStoreNames.contains('manifests')){
-     const manifests=db.createObjectStore('manifests',{keyPath:'id'});
-     manifests.createIndex('userId','userId',{unique:true});
-    }
-   };
-   req.onsuccess=()=>resolve(req.result);
-   req.onerror=()=>reject(req.error||new Error('Could not open local database.'));
-  });
-  return dbPromise;
- }
- function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Database transaction aborted.'));});}
+ const workspaceView=document.getElementById('workspaceView');
+ let supabase=null;
+ const config=window.REPLIXOR_SUPABASE||{};
+ const configured=Boolean(window.supabase&&window.supabase.createClient&&config.url&&config.anonKey&&!config.url.includes('YOUR_')&&!config.anonKey.includes('YOUR_'));
+ if(configured)supabase=window.supabase.createClient(config.url,config.anonKey);
  function showApp(view){
-  document.body.classList.add('app-mode');authApp.classList.add('active');
-  registerView.hidden=view!=='register';workspaceView.hidden=view!=='workspace';loginView.hidden=view!=='login';
+  document.body.classList.add('app-mode');app.classList.add('active');
+  registerView.hidden=view!=='register';loginView.hidden=view!=='login';workspaceView.hidden=view!=='workspace';
   window.scrollTo(0,0);
  }
- function closeApp(){authApp.classList.remove('active');document.body.classList.remove('app-mode');}
- async function hashPassword(password,salt){
-  const enc=new TextEncoder();
-  const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},key,256);
-  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
+ function closeApp(){app.classList.remove('active');document.body.classList.remove('app-mode');}
+ function setMessage(id,msg,isError=false){const el=document.getElementById(id);el.textContent=msg;el.style.color=isError?'#b4235a':'var(--forest2)';}
+ function requireConfig(id){
+  if(configured)return true;
+  setMessage(id,'Supabase is not configured. Add the Project URL and publishable/anon key in supabase-config.js.',true);
+  return false;
  }
- function bytesToHex(bytes){return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
- async function renderWorkspace(userId){
-  const db=await openDB();
-  const tx=db.transaction(['users','manifests'],'readonly');
-  const userReq=tx.objectStore('users').get(userId);
-  const manifestReq=tx.objectStore('manifests').index('userId').get(userId);
-  const [user,manifest]=await Promise.all([
-   new Promise((res,rej)=>{userReq.onsuccess=()=>res(userReq.result);userReq.onerror=()=>rej(userReq.error)}),
-   new Promise((res,rej)=>{manifestReq.onsuccess=()=>res(manifestReq.result);manifestReq.onerror=()=>rej(manifestReq.error)})
+ async function loadWorkspace(user){
+  const [p,m]=await Promise.all([
+   supabase.from('profiles').select('full_name,email,company').eq('id',user.id).single(),
+   supabase.from('environment_manifests').select('id,operating_system,technology_stack,created_at').eq('user_id',user.id).single()
   ]);
-  if(!user||!manifest){localStorage.removeItem('replixor_active_user');showApp('register');return;}
-  document.getElementById('workspaceName').textContent=user.name;
-  document.getElementById('workspaceCompany').textContent=user.company;
-  document.getElementById('workspaceEmail').textContent=user.email;
-  document.getElementById('profileInitial').textContent=(user.name||'R').trim().charAt(0).toUpperCase();
+  if(p.error)throw p.error;if(m.error)throw m.error;
+  const profile=p.data,manifest=m.data;
+  document.getElementById('workspaceName').textContent=profile.full_name||user.email;
+  document.getElementById('workspaceCompany').textContent=profile.company||'Personal workspace';
+  document.getElementById('workspaceEmail').textContent=profile.email||user.email;
+  document.getElementById('profileInitial').textContent=(profile.full_name||'R').trim().charAt(0).toUpperCase();
   document.getElementById('manifestId').textContent=manifest.id;
-  document.getElementById('manifestOS').textContent=manifest.os;
-  document.getElementById('manifestStack').textContent=manifest.techStack;
-  document.getElementById('manifestDate').textContent=new Date(manifest.createdAt).toLocaleString();
+  document.getElementById('manifestOS').textContent=manifest.operating_system;
+  document.getElementById('manifestStack').textContent=manifest.technology_stack;
+  document.getElementById('manifestDate').textContent=new Date(manifest.created_at).toLocaleString();
   showApp('workspace');
  }
  document.getElementById('openRegister').addEventListener('click',e=>{e.preventDefault();showApp('register')});
  document.getElementById('cancelRegister').addEventListener('click',closeApp);
  document.getElementById('backHome').addEventListener('click',e=>{e.preventDefault();closeApp()});
-
  document.getElementById('showLogin').addEventListener('click',e=>{e.preventDefault();showApp('login')});
  document.getElementById('backToRegister').addEventListener('click',()=>showApp('register'));
- document.getElementById('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const msg=document.getElementById('loginMessage');msg.textContent='Checking local account…';
-  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
-  const password=document.getElementById('loginPassword').value;
-  try{
-   const db=await openDB();
-   const user=await new Promise((resolve,reject)=>{
-    const req=db.transaction('users','readonly').objectStore('users').index('email').get(email);
-    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-   });
-   if(!user){msg.textContent='No local account found for this email. Register first on this browser.';return;}
-   const actual=await hashPassword(password,Uint8Array.from(user.passwordSalt.match(/../g).map(x=>parseInt(x,16))));
-   if(actual!==user.passwordHash){msg.textContent='Incorrect email or password.';return;}
-   localStorage.setItem('replixor_active_user',user.id);
-   document.getElementById('loginForm').reset();
-   await renderWorkspace(user.id);
-  }catch(err){console.error(err);msg.textContent='Could not sign in: '+(err.message||'local database error');}
- });
-
- document.getElementById('logoutButton').addEventListener('click',()=>{localStorage.removeItem('replixor_active_user');closeApp()});
  document.getElementById('registerForm').addEventListener('submit',async e=>{
-  e.preventDefault();message.textContent='';
-  const form=e.currentTarget;
-  if(!form.reportValidity())return;
-  const data=new FormData(form);
-  const password=String(data.get('password')||''),confirm=String(data.get('confirm')||'');
-  if(password!==confirm){message.textContent='Passwords do not match.';return;}
-  if(password.length<10){message.textContent='Use at least 10 characters for the password.';return;}
-  if(!window.indexedDB||!crypto.subtle){message.textContent='This browser does not support the secure local storage features required.';return;}
-  const email=String(data.get('email')).trim().toLowerCase();
+  e.preventDefault();const form=e.currentTarget;
+  if(!form.reportValidity()||!requireConfig('registerMessage'))return;
+  const d=new FormData(form),password=String(d.get('password')||''),confirm=String(d.get('confirm')||'');
+  if(password!==confirm){setMessage('registerMessage','Passwords do not match.',true);return;}
+  if(password.length<10){setMessage('registerMessage','Use at least 10 characters for your password.',true);return;}
+  const metadata={full_name:String(d.get('name')).trim(),company:String(d.get('company')).trim(),operating_system:String(d.get('os')),technology_stack:String(d.get('stack')).trim()};
+  const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Creating account…';
   try{
-   message.textContent='Creating your local profile…';
-   const db=await openDB();
-   const existing=await new Promise((resolve,reject)=>{
-    const req=db.transaction('users','readonly').objectStore('users').index('email').get(email);
-    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-   });
-   if(existing){message.textContent='An account with this email already exists in this browser.';return;}
-   const salt=crypto.getRandomValues(new Uint8Array(16));
-   const passwordHash=await hashPassword(password,salt);
-   const userId=crypto.randomUUID(),now=new Date().toISOString();
-   const user={id:userId,name:String(data.get('name')).trim(),email,company:String(data.get('company')).trim(),passwordHash,passwordSalt:bytesToHex(salt),createdAt:now};
-   const manifest={id:'ENV-'+crypto.randomUUID(),userId,os:String(data.get('os')),techStack:String(data.get('stack')).trim(),createdAt:now,version:1,status:'draft'};
-   const tx=db.transaction(['users','manifests'],'readwrite');
-   tx.objectStore('users').add(user);tx.objectStore('manifests').add(manifest);
-   await txDone(tx);
-   localStorage.setItem('replixor_active_user',userId);
-   form.reset();
-   await renderWorkspace(userId);
-  }catch(err){console.error(err);message.textContent='Could not save your profile: '+(err.message||'local database error');}
+   const {data,error}=await supabase.auth.signUp({email:String(d.get('email')).trim().toLowerCase(),password,options:{data:metadata}});
+   if(error)throw error;form.reset();
+   if(data.session){setMessage('registerMessage','Account created. Preparing your workspace…');await loadWorkspace(data.session.user);}
+   else{showApp('login');setMessage('loginMessage','Registration received. Check your email for the verification link, then sign in.');}
+  }catch(err){setMessage('registerMessage',err.message||'Registration failed. Please try again.',true);}
+  finally{button.disabled=false;button.textContent='Create my workspace ↗';}
  });
- const active=localStorage.getItem('replixor_active_user');
- if(active){renderWorkspace(active).catch(err=>{console.error(err);localStorage.removeItem('replixor_active_user')});}
+ document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const form=e.currentTarget;
+  if(!form.reportValidity()||!requireConfig('loginMessage'))return;
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase(),password=document.getElementById('loginPassword').value;
+  const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Signing in…';
+  try{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await loadWorkspace(data.user);}
+  catch(err){setMessage('loginMessage',err.message||'Sign in failed. Please try again.',true);}
+  finally{button.disabled=false;button.textContent='Sign in ↗';}
+ });
+ document.getElementById('forgotPassword').addEventListener('click',async e=>{
+  e.preventDefault();if(!requireConfig('loginMessage'))return;
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  if(!email){setMessage('loginMessage','Enter your email address first, then choose Forgot password.',true);return;}
+  try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;setMessage('loginMessage','If an account exists for this email, a password reset link has been sent.');}
+  catch(err){setMessage('loginMessage',err.message,true);}
+ });
+ document.getElementById('logoutButton').addEventListener('click',async()=>{
+  if(!configured){closeApp();return;}const {error}=await supabase.auth.signOut();if(error){setMessage('loginMessage',error.message,true);return;}closeApp();
+ });
+ if(configured){
+  supabase.auth.getSession().then(({data,error})=>{if(error){console.error(error);return;}if(data.session)loadWorkspace(data.session.user).catch(err=>{console.error(err);showApp('login');setMessage('loginMessage','Could not load workspace: '+err.message,true);});});
+ }
 })();
 </script>
 </body></html>
