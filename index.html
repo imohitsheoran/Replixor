@@ -79,7 +79,21 @@
   <div class="ws-shell"><aside class="ws-side"><div class="ws-brand">REPLIXOR / WORKSPACE</div><div class="ws-nav">
    <button class="active" data-section="overview">◫ Overview</button><button data-section="projects">▣ Projects</button><button data-section="environments">▦ Environments</button><button data-section="team">♙ Team</button><button data-section="agents">✳ AI agents</button><button data-section="investigation">⌕ Investigation</button><button data-section="evidence">◇ Evidence & claims</button>
   </div><p class="ws-note">AI agents propose observations. Evidence records provenance. Deterministic checks and independent verification govern conclusions.</p></aside>
-  <div class="ws-main"><div class="ws-topline"><div><div class="kicker">Personal workspace</div><h1 id="wsWelcome">Investigation command centre</h1><p class="muted" id="wsIdentity">Projects, environments and evidence.</p></div><button class="btn alt" id="logoutButton" type="button">Sign out</button></div>
+  <div class="ws-main"><div class="ws-topline"><div><div class="kicker">Personal workspace</div><h1 id="wsWelcome">Investigation command centre</h1><p class="muted" id="wsIdentity">Projects, environments and evidence.</p>
+   <div id="guestUpgradePanel" class="ws-panel" hidden style="margin:0 0 20px">
+    <h3>Make this workspace permanent</h3>
+    <p class="muted">Create login credentials for this same guest identity. Your project membership and Profile ID will stay attached to this account.</p>
+    <form id="guestUpgradeForm" class="ws-form">
+     <label>Full name<input name="full_name" required minlength="2" placeholder="Your name"></label>
+     <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
+     <label>Password<input name="password" type="password" required minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label>
+     <label>Company<input name="company" placeholder="Company name"></label>
+     <label>Operating system<select name="os"><option>Linux</option><option>Windows</option><option>macOS</option><option>Other</option></select></label>
+     <label>Technology stack<input name="stack" placeholder="C, C++, JavaScript..."></label>
+     <div class="wide"><button class="ws-btn" type="submit">Secure this account ↗</button></div>
+    </form>
+    <div id="guestUpgradeStatus" class="ws-status" role="status" aria-live="polite"></div>
+   </div></div><button class="btn alt" id="logoutButton" type="button">Sign out</button></div>
    <section id="ws-overview" class="ws-section active"><div class="ws-stats"><div class="ws-stat"><small>Projects</small><strong id="statProjects">0</strong></div><div class="ws-stat"><small>Environments</small><strong id="statEnvs">0</strong></div><div class="ws-stat"><small>Run records</small><strong id="statRuns">0</strong></div><div class="ws-stat"><small>Evidence items</small><strong id="statEvidence">0</strong></div></div><div class="ws-panel"><h3>Investigation lifecycle</h3><div class="ws-flow"><span>Project / binary</span><i>→</i><span>Environment</span><i>→</i><span>Test runs</span><i>→</i><span>Claims</span><i>→</i><span>Evidence</span><i>→</i><span>Verdict</span></div><div class="ws-callout">This first workspace release manages real project and evidence records. Native VM/container execution and autonomous AI orchestration are not connected yet; no agent activity is being simulated.</div></div><div class="ws-panel"><h3>Recent run records</h3><table class="ws-table"><thead><tr><th>Run</th><th>Status</th><th>Created</th></tr></thead><tbody id="recentRuns"></tbody></table></div></section>
    <section id="ws-projects" class="ws-section"><div class="ws-panel"><h3>Create investigation project</h3><form id="projectForm" class="ws-form"><label>Project name<input name="name" required placeholder="Payment Engine crash triage"></label><label>Target artifact<select name="target_type"><option>Linux x86-64 ELF binary</option><option>Windows PE binary</option><option>macOS Mach-O binary</option><option>Core dump</option><option>Application / repository</option></select></label><label class="wide">Description<textarea name="description" placeholder="Build, crash or test context"></textarea></label><div class="wide"><button class="ws-btn" type="submit">Create project</button></div></form></div><div class="ws-panel"><h3>Your projects</h3><div id="projectList"></div></div></section>
    <section id="ws-environments" class="ws-section"><div class="ws-callout">These are environment manifests, not provisioned virtual machines. OS isolation and execution backends will be integrated and tested separately.</div><div class="ws-panel"><h3>Add environment manifest</h3><form id="environmentForm" class="ws-form"><label>Environment name<input name="name" required placeholder="Linux x86-64 baseline"></label><label>Operating system<select name="os"><option>Linux</option><option>Windows</option><option>macOS</option></select></label><label>Architecture<select name="arch"><option>x86_64</option><option>x86</option><option>ARM64</option></select></label><label>Execution mode<select name="mode"><option>Planned / not provisioned</option><option>Container (not connected)</option><option>VM (not connected)</option><option>Native (not connected)</option><option>Emulated (not connected)</option></select></label><label class="wide">Runtime / ABI / libraries<input name="runtime" placeholder="glibc, compiler, runtime"></label><div class="wide"><button class="ws-btn" type="submit">Save environment manifest</button></div></form></div><div class="ws-panel"><h3>Environment profiles</h3><div id="environmentList"></div></div></section>
@@ -133,11 +147,13 @@
   }
   showApp('workspace');
   if(user.is_anonymous){
+   document.getElementById('guestUpgradePanel').hidden=false;
    document.getElementById('wsWelcome').textContent='Guest project workspace';
    document.getElementById('wsIdentity').textContent='Temporary access · Sign in or create an account later to retain access across devices.';
    document.getElementById('logoutButton').textContent='End guest session';
    document.querySelectorAll('.ws-nav button').forEach(b=>{if(['projects','environments','team','agents'].includes(b.dataset.section))b.hidden=true;});
   }else{
+   document.getElementById('guestUpgradePanel').hidden=true;
    document.querySelectorAll('.ws-nav button').forEach(b=>b.hidden=false);
    document.getElementById('wsWelcome').textContent='Investigation command centre';
    document.getElementById('logoutButton').textContent='Sign out';
@@ -149,6 +165,31 @@
  document.getElementById('joinBackHome').addEventListener('click',closeApp);
  const joinCreateAccount=document.getElementById('joinCreateAccount');if(joinCreateAccount)joinCreateAccount.addEventListener('click',e=>{e.preventDefault();showApp('register')});
  document.getElementById('joinSignIn').addEventListener('click',e=>{e.preventDefault();showApp('login')});
+ document.getElementById('guestUpgradeForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const form=e.currentTarget;
+  if(!form.reportValidity())return;
+  const d=new FormData(form),button=form.querySelector('button[type=submit]');
+  const fullName=String(d.get('full_name')).trim(),email=String(d.get('email')).trim().toLowerCase(),password=String(d.get('password'));
+  if(password.length<10){setMessage('guestUpgradeStatus','Use at least 10 characters for the password.',true);return;}
+  button.disabled=true;button.textContent='Securing account…';
+  try{
+   const {data:updated,error:updateError}=await supabase.auth.updateUser({email,password,data:{full_name:fullName,company:String(d.get('company')||'').trim(),operating_system:String(d.get('os')),technology_stack:String(d.get('stack')||'').trim()}});
+   if(updateError)throw updateError;
+   const {data:profile,error:profileError}=await supabase.rpc('complete_replixor_member_profile',{
+    p_display_name:fullName,p_company:String(d.get('company')||'').trim(),p_email:email,
+    p_operating_system:String(d.get('os')),p_technology_stack:String(d.get('stack')||'').trim()
+   });
+   if(profileError)throw profileError;
+   const p=Array.isArray(profile)?profile[0]:profile;
+   document.getElementById('guestUpgradePanel').hidden=true;
+   document.getElementById('wsIdentity').textContent='Profile ID: '+(p?.profile_id||window.replixorProfileId||'Created')+' · Permanent account linked to this project.';
+   const msg=updated?.user?.identities?.length===0?'Account update pending email confirmation. Check your inbox; your current project access remains on this device.':'Account secured. Your project membership and Profile ID are now linked to your login.';
+   setMessage('guestUpgradeStatus',msg);
+   document.getElementById('wsWelcome').textContent='Your REPLIXOR workspace';
+  }catch(err){setMessage('guestUpgradeStatus',err.message||'Could not secure this account.',true);}
+  finally{button.disabled=false;button.textContent='Secure this account ↗';}
+ });
  async function redeemProjectCode(code){
   if(!requireConfig('joinMessage'))return;
   const {data,error}=await supabase.functions.invoke('redeem-project-access-code',{body:{code}});
