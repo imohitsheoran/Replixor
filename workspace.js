@@ -53,7 +53,7 @@
    const v=String(d.get('verdict'));await add('investigation_verdicts',{project_id:claim.project_id,claim_id:claimId,verdict:v,rationale:String(d.get('rationale')).trim()});
    const {error:updateError}=await db().from('investigation_claims').update({status:v}).eq('id',claimId);if(updateError)throw updateError;
   });
-  $('teamForm').addEventListener('submit',async e=>{
+  $('teamProject').addEventListener('change',e=>loadTeam(e.target.value).catch(err=>msg(err.message,true)));\n  $('teamForm').addEventListener('submit',async e=>{
    e.preventDefault();
    const form=e.currentTarget,button=form.querySelector('button[type=submit]');
    const d=new FormData(form);button.disabled=true;$('teamInviteStatus').textContent='Sending secure invitation…';
