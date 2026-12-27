@@ -142,7 +142,7 @@
   if(data?.error)throw new Error(data.error);
   if(!data?.success||!data.project_id)throw new Error('The access code could not be verified.');
   setMessage('joinMessage','Access verified. Opening '+data.project+'…');
-  window.location.href='/?project='+encodeURIComponent(data.project_id);
+  window.location.href='/Replixor/?project='+encodeURIComponent(data.project_id);
  }
  document.getElementById('joinCodeForm').addEventListener('submit',async e=>{
   e.preventDefault();
