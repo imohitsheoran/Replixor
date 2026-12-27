@@ -62,7 +62,16 @@
    <div class="app-actions"><button class="btn" type="submit">Create my workspace ↗</button><button class="btn alt" type="button" id="cancelRegister">Back to homepage</button></div>
    <div class="app-message" id="registerMessage" role="status" aria-live="polite"></div>
   </form>
-  <p class="hint">This first version stores your profile on this browser only. It does not create a cloud account or sync data across devices.</p>
+  <p class="hint">This first version stores your profile on this browser only. It does not create a cloud account or sync data across devices.</p><p class="hint">Already registered on this browser? <a href="#" id="showLogin" style="color:var(--pink);font-weight:800">Sign in</a></p>
+ </div>
+
+ <div id="loginView" class="app-panel" hidden>
+  <div class="kicker">Welcome back</div><h1>Open your workspace.</h1>
+  <p class="lead">Sign in to the profile saved in this browser.</p>
+  <form id="loginForm"><div class="app-fields">
+   <div class="app-field full"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+   <div class="app-field full"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+  </div><div class="app-actions"><button class="btn" type="submit">Sign in ↗</button><button class="btn alt" type="button" id="backToRegister">Create an account</button></div><div class="app-message" id="loginMessage" role="status" aria-live="polite"></div></form>
  </div>
  <div id="workspaceView" class="workspace" hidden>
   <div class="workspace-head"><div><div class="kicker">Personal workspace</div><h1 class="workspace-title">Welcome, <span id="workspaceName"></span>.</h1><p class="muted">Your REPLIXOR workspace is ready.</p></div><button class="btn alt" id="logoutButton" type="button">Sign out</button></div>
@@ -86,6 +95,7 @@
  const authApp=document.getElementById('authApp');
  const registerView=document.getElementById('registerView');
  const workspaceView=document.getElementById('workspaceView');
+ const loginView=document.getElementById('loginView');
  const message=document.getElementById('registerMessage');
  let dbPromise;
  function openDB(){
@@ -111,7 +121,7 @@
  function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Database transaction aborted.'));});}
  function showApp(view){
   document.body.classList.add('app-mode');authApp.classList.add('active');
-  registerView.hidden=view!=='register';workspaceView.hidden=view!=='workspace';
+  registerView.hidden=view!=='register';workspaceView.hidden=view!=='workspace';loginView.hidden=view!=='login';
   window.scrollTo(0,0);
  }
  function closeApp(){authApp.classList.remove('active');document.body.classList.remove('app-mode');}
@@ -145,6 +155,29 @@
  document.getElementById('openRegister').addEventListener('click',e=>{e.preventDefault();showApp('register')});
  document.getElementById('cancelRegister').addEventListener('click',closeApp);
  document.getElementById('backHome').addEventListener('click',e=>{e.preventDefault();closeApp()});
+
+ document.getElementById('showLogin').addEventListener('click',e=>{e.preventDefault();showApp('login')});
+ document.getElementById('backToRegister').addEventListener('click',()=>showApp('register'));
+ document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=document.getElementById('loginMessage');msg.textContent='Checking local account…';
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password=document.getElementById('loginPassword').value;
+  try{
+   const db=await openDB();
+   const user=await new Promise((resolve,reject)=>{
+    const req=db.transaction('users','readonly').objectStore('users').index('email').get(email);
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+   });
+   if(!user){msg.textContent='No local account found for this email. Register first on this browser.';return;}
+   const actual=await hashPassword(password,Uint8Array.from(user.passwordSalt.match(/../g).map(x=>parseInt(x,16))));
+   if(actual!==user.passwordHash){msg.textContent='Incorrect email or password.';return;}
+   localStorage.setItem('replixor_active_user',user.id);
+   document.getElementById('loginForm').reset();
+   await renderWorkspace(user.id);
+  }catch(err){console.error(err);msg.textContent='Could not sign in: '+(err.message||'local database error');}
+ });
+
  document.getElementById('logoutButton').addEventListener('click',()=>{localStorage.removeItem('replixor_active_user');closeApp()});
  document.getElementById('registerForm').addEventListener('submit',async e=>{
   e.preventDefault();message.textContent='';
