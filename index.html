@@ -147,7 +147,7 @@
  document.getElementById('openRegister').addEventListener('click',e=>{e.preventDefault();showApp('register')});
  document.getElementById('openJoin').addEventListener('click',e=>{e.preventDefault();window.openReplixorJoin();});
  document.getElementById('joinBackHome').addEventListener('click',closeApp);
- document.getElementById('joinCreateAccount').addEventListener('click',e=>{e.preventDefault();showApp('register')});
+ const joinCreateAccount=document.getElementById('joinCreateAccount');if(joinCreateAccount)joinCreateAccount.addEventListener('click',e=>{e.preventDefault();showApp('register')});
  document.getElementById('joinSignIn').addEventListener('click',e=>{e.preventDefault();showApp('login')});
  async function redeemProjectCode(code){
   if(!requireConfig('joinMessage'))return;
@@ -224,4 +224,4 @@
  }
 })();
 </script>
-<script src="./workspace.js?v=joinfix-20261227"></script></body></html>
+<script src="./workspace.js?v=joinfix-20261227b"></script></body></html>
