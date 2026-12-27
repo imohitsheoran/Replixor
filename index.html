@@ -73,7 +73,7 @@
    <div class="app-field full"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
   </div><div class="app-actions"><button class="btn" type="submit">Sign in ↗</button><button class="btn alt" type="button" id="backToRegister">Create an account</button></div><div class="app-message" id="loginMessage" role="status" aria-live="polite"></div><p class="hint"><a href="#" id="forgotPassword" style="color:var(--pink);font-weight:800">Forgot password?</a></p></form>
  </div>
- <div id="joinView" class="app-panel" hidden><div class="kicker">Project access</div><h1>Join a REPLIXOR project.</h1><p class="lead">Paste the access code shared by your project leader. Your role and permissions will be applied automatically.</p><form id="joinCodeForm"><div class="app-fields"><div class="app-field full"><label for="joinProjectCode">Project access code</label><input id="joinProjectCode" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="RXJ-..." required></div></div><div class="app-actions"><button class="btn" type="submit">Verify & join project ↗</button><button class="btn alt" type="button" id="joinBackHome">Back to homepage</button></div><div class="app-message" id="joinMessage" role="status" aria-live="polite"></div></form><p class="hint">You need a REPLIXOR account to receive project access. No email is required from the project leader when assigning a role.</p><p class="hint">New here? <a href="#" id="joinCreateAccount" style="color:var(--pink);font-weight:800">Create account</a> · Already registered? <a href="#" id="joinSignIn" style="color:var(--pink);font-weight:800">Sign in</a></p></div>
+ <div id="joinView" class="app-panel" hidden><div class="kicker">Project access</div><h1>Join a REPLIXOR project.</h1><p class="lead">Paste the access code shared by your project leader. No email, password, or account creation is needed. Your role and permissions will be applied automatically.</p><form id="joinCodeForm"><div class="app-fields"><div class="app-field full"><label for="joinProjectCode">Project access code</label><input id="joinProjectCode" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="RXJ-..." required></div></div><div class="app-actions"><button class="btn" type="submit">Join project as guest ↗</button><button class="btn alt" type="button" id="joinBackHome">Back to homepage</button></div><div class="app-message" id="joinMessage" role="status" aria-live="polite"></div></form><p class="hint">Guest access uses a secure temporary session on this device. Save your code and keep this browser data to retain access. You can create a full account later.</p><p class="hint">Already have an account? <a href="#" id="joinSignIn" style="color:var(--pink);font-weight:800">Sign in instead</a></p></div>
 
  <div id="workspaceView" class="workspace" hidden>
   <div class="ws-shell"><aside class="ws-side"><div class="ws-brand">REPLIXOR / WORKSPACE</div><div class="ws-nav">
@@ -123,13 +123,22 @@
   return false;
  }
  async function loadWorkspace(user){
-  const [p,m]=await Promise.all([
-   supabase.from('profiles').select('full_name,email,company').eq('id',user.id).single(),
-   supabase.from('environment_manifests').select('id,operating_system,technology_stack,created_at').eq('user_id',user.id).single()
-  ]);
-  if(p.error)throw p.error;if(m.error)throw m.error;
-  const profile=p.data,manifest=m.data;
+  if(!user.is_anonymous){
+   const [p,m]=await Promise.all([
+    supabase.from('profiles').select('full_name,email,company').eq('id',user.id).single(),
+    supabase.from('environment_manifests').select('id,operating_system,technology_stack,created_at').eq('user_id',user.id).single()
+   ]);
+   if(p.error)throw p.error;if(m.error)throw m.error;
+  }
   showApp('workspace');
+  if(user.is_anonymous){
+   document.getElementById('wsWelcome').textContent='Guest project workspace';
+   document.getElementById('wsIdentity').textContent='Temporary access · Sign in or create an account later to retain access across devices.';
+   document.getElementById('logoutButton').textContent='End guest session';
+  }else{
+   document.getElementById('wsWelcome').textContent='Investigation command centre';
+   document.getElementById('logoutButton').textContent='Sign out';
+  }
   if(window.initReplixorWorkspace)window.initReplixorWorkspace(user);
  }
  document.getElementById('openRegister').addEventListener('click',e=>{e.preventDefault();showApp('register')});
@@ -151,10 +160,17 @@
   const code=document.getElementById('joinProjectCode').value.trim().toUpperCase();
   if(!code)return;
   if(!requireConfig('joinMessage'))return;
-  const {data}=await supabase.auth.getSession();
-  if(!data.session){savePendingJoinCode(code);showApp('register');setMessage('registerMessage','Create your account to join the project linked to this code.');return;}
-  const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
-  try{await redeemProjectCode(code);}catch(err){setMessage('joinMessage',err.message||'Could not join project.',true);}finally{button.disabled=false;}
+  const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Connecting…';
+  try{
+   const {data:sessionData,error:sessionError}=await supabase.auth.getSession();if(sessionError)throw sessionError;
+   if(!sessionData.session){
+    const {data:guestData,error:guestError}=await supabase.auth.signInAnonymously({options:{data:{replixor_guest:true}}});
+    if(guestError)throw new Error(guestError.message.includes('Anonymous')?'Guest access is not enabled on the REPLIXOR authentication settings yet. Please try again shortly.':guestError.message);
+    if(!guestData.user)throw new Error('Could not start a temporary guest session.');
+   }
+   await redeemProjectCode(code);
+  }catch(err){setMessage('joinMessage',err.message||'Could not join project.',true);}
+  finally{button.disabled=false;button.textContent='Join project as guest ↗';}
  });
  document.getElementById('cancelRegister').addEventListener('click',closeApp);
  document.getElementById('registerJoinWithCode').addEventListener('click',()=>showApp('join'));
