@@ -155,7 +155,11 @@
   if(data?.error)throw new Error(data.error);
   if(!data?.success||!data.project_id)throw new Error('The access code could not be verified.');
   setMessage('joinMessage','Access verified. Opening '+data.project+'…');
-  window.location.href='/Replixor/?project='+encodeURIComponent(data.project_id);
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData.session?.user)throw new Error('Project access was verified, but the guest session is missing. Please try joining again.');
+  window.replixorJoinedProjectId=data.project_id;
+  await loadWorkspace(sessionData.session.user);
  }
  document.getElementById('joinCodeForm').addEventListener('submit',async e=>{
   e.preventDefault();
