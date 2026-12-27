@@ -88,3 +88,28 @@ for delete to authenticated using (
 
 grant select on public.member_profiles, public.team_memberships to authenticated;
 grant insert, update, delete on public.team_memberships to authenticated;
+
+-- Backfill profile IDs for users who already registered before this migration.
+insert into public.member_profiles(user_id, display_name)
+select u.id, coalesce(u.raw_user_meta_data ->> 'full_name','')
+from auth.users u
+on conflict (user_id) do nothing;
+
+-- Mark pending project invitations active only after email confirmation.
+create or replace function public.activate_replixor_memberships_after_confirmation()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  if new.email_confirmed_at is not null and old.email_confirmed_at is null then
+    update public.team_memberships
+       set status = 'active'
+     where member_user_id = new.id and status = 'invited';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_email_confirmed_activate_memberships on auth.users;
+create trigger on_auth_email_confirmed_activate_memberships
+after update of email_confirmed_at on auth.users
+for each row execute procedure public.activate_replixor_memberships_after_confirmation();
