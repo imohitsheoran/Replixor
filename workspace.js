@@ -81,7 +81,7 @@
  async function loadBinaryJobs(projectId){
   const host=$('binaryJobList');if(!host)return;
   if(!projectId){host.innerHTML='<div class="ws-empty">Select a project to view binary jobs.</div>';return;}
-  const {data,error}=await db().from('binary_analysis_jobs').select('id,original_filename,file_size_bytes,expected_signal,status,rejection_reason,created_at').eq('project_id',projectId).order('created_at',{ascending:false}).limit(50);
+  const {data,error}=await db().from('binary_analysis_jobs').select('id,original_filename,file_size_bytes,expected_signal,status,rejection_reason,detected_format,detected_architecture,validation_status,created_at').eq('project_id',projectId).order('created_at',{ascending:false}).limit(50);
   if(error)throw error;
   host.innerHTML=data?.length?'<table class="ws-table"><thead><tr><th>Binary</th><th>Size</th><th>Signal</th><th>Status</th><th>Queued</th></tr></thead><tbody>'+data.map(j=>'<tr><td><b>'+esc(j.original_filename)+'</b>'+(j.rejection_reason?'<br><small>'+esc(j.rejection_reason)+'</small>':'')+'</td><td>'+ (j.file_size_bytes/1048576).toFixed(1)+' MB</td><td>'+esc(j.expected_signal)+'</td><td>'+esc(j.status)+'</td><td>'+new Date(j.created_at).toLocaleString()+'</td></tr>').join('')+'</tbody></table>':'<div class="ws-empty">No binary analysis jobs for this project yet.</div>';
  }
@@ -114,7 +114,13 @@
      expected_signal:String(d.get('expected_signal')||'UNKNOWN'),status:'queued'
     }).select('id').single();
     if(jobError){await db().storage.from('replixor-binaries').remove([path]);throw jobError;}
-    set('Queued successfully. Job ID: '+job.id+'. Backend ELF64/x86-64 validation and instruction decoding are the next processing stage.');
+    set('Upload complete. Running server-side format validation…');
+    const {data:validation,error:validationError}=await db().functions.invoke('validate-binary-job',{body:{job_id:job.id}});
+    if(validationError)throw validationError;
+    if(validation?.error)throw new Error(validation.error);
+    const verdict=validation?.validation_status||'unknown';
+    if(verdict==='rejected')set('Binary rejected by server validator: '+(validation.validation_report?.reason||'invalid structure'),true);
+    else set('Server validation: '+verdict+' · '+(validation.format||'unknown')+' · '+(validation.detected_architecture||'unknown')+'. Instruction decoding is a separate pending stage.');
     $('binaryFile').value='';form.querySelector('textarea[name=crash_input]').value='';
     await loadBinaryJobs(projectId);
    }catch(err){set(err.message||'Binary upload failed.',true);}
