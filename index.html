@@ -179,7 +179,7 @@
   if(!form.reportValidity()||!requireConfig('loginMessage'))return;
   const email=document.getElementById('loginEmail').value.trim().toLowerCase(),password=document.getElementById('loginPassword').value;
   const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Signing in…';
-  try{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;if(pendingJoinCode){const code=pendingJoinCode;pendingJoinCode=null;showApp('join');document.getElementById('joinProjectCode').value=code;await redeemProjectCode(code);}else{await loadWorkspace(data.user);}}
+  try{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;if(pendingJoinCode){const code=pendingJoinCode;pendingJoinCode=null;showApp('join');document.getElementById('joinProjectCode').value=code;try{await redeemProjectCode(code);}catch(joinErr){setMessage('joinMessage',joinErr.message||'Could not join project.',true);}}else{await loadWorkspace(data.user);}}
   catch(err){setMessage('loginMessage',err.message||'Sign in failed. Please try again.',true);}
   finally{button.disabled=false;button.textContent='Sign in ↗';}
  });
