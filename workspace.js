@@ -10,7 +10,7 @@
  function setSection(name){document.querySelectorAll('.ws-section').forEach(x=>x.classList.toggle('active',x.id==='ws-'+name));document.querySelectorAll('.ws-nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name));}
  function renderProjects(){
   const list=$('projectList');if(!projects.length){list.innerHTML='<div class="ws-empty">No projects yet. Create your first investigation project.</div>';return}
-  list.innerHTML='<table class="ws-table"><thead><tr><th>Project</th><th>Target</th><th>Created</th><th>Actions</th></tr></thead><tbody>'+projects.map(p=>'<tr><td><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.description)+'</span></td><td>'+esc(p.target_type)+'</td><td>'+new Date(p.created_at).toLocaleDateString()+'</td><td class="ws-project-actions"><button class="ws-btn secondary" data-open-project="'+p.id+'">Open</button><button class="ws-btn danger" data-delete-project="'+p.id+'" data-project-name="'+esc(p.name)+'">Delete</button></td></tr>').join('')+'</tbody></table>';
+  list.innerHTML='<table class="ws-table"><thead><tr><th>Project</th><th>Target</th><th>Created</th><th>Actions</th></tr></thead><tbody>'+projects.map(p=>'<tr><td><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.description)+'</span></td><td>'+esc(p.target_type)+'</td><td>'+new Date(p.created_at).toLocaleDateString()+'</td><td class="ws-project-actions"><button class="ws-btn secondary" data-open-project="'+p.id+'">Open</button><button class="ws-btn secondary" data-generate-project-code="'+p.id+'">Generate code</button><button class="ws-btn danger" data-delete-project="'+p.id+'" data-project-name="'+esc(p.name)+'">Delete</button></td></tr>').join('')+'</tbody></table>';
   list.querySelectorAll('[data-open-project]').forEach(b=>b.onclick=()=>{activeProject=b.dataset.openProject;const p=projects.find(x=>x.id===activeProject);$('activeProjectName').textContent=p?.name||'Selected project';$('projectSelect').value=activeProject;setSection('investigation');loadInvestigation().catch(e=>msg(e.message,true));loadTeam(activeProject).catch(e=>msg(e.message,true));});
   list.querySelectorAll('[data-delete-project]').forEach(b=>b.onclick=async()=>{
    const projectId=b.dataset.deleteProject,projectName=b.dataset.projectName||'this project';
@@ -23,6 +23,29 @@
     await refresh();
     msg('Project "'+projectName+'" deleted successfully.');
    }catch(err){msg(err.message||'Could not delete project.',true);b.disabled=false;b.textContent='Delete';}
+  });
+  list.querySelectorAll('[data-generate-project-code]').forEach(b=>b.onclick=async()=>{
+   const projectId=b.dataset.generateProjectCode;
+   const row=b.closest('tr');
+   b.disabled=true;b.textContent='Generating…';
+   try{
+    const {data,error}=await db().functions.invoke('create-project-access-code',{body:{
+     project_id:projectId,role:'tester',
+     permissions:{view_project:true,run_tests:true,view_evidence:true},
+     expires_in_hours:168,max_uses:1
+    }});
+    if(error)throw error;if(data?.error)throw new Error(data.error);
+    let panel=row.querySelector('.ws-inline-code');
+    if(!panel){panel=document.createElement('div');panel.className='ws-inline-code';row.lastElementChild.appendChild(panel);}
+    panel.innerHTML='<small>PROJECT JOIN CODE · TESTER · 7 DAYS · 1 USE</small><strong></strong><button type="button" class="ws-btn secondary" data-copy-project-code>Copy code</button>';
+    panel.querySelector('strong').textContent=data.code;
+    panel.querySelector('[data-copy-project-code]').onclick=async()=>{
+     try{await navigator.clipboard.writeText(data.code);panel.querySelector('[data-copy-project-code]').textContent='Copied';}
+     catch(err){msg('Clipboard unavailable. Select and copy the displayed code.',true);}
+    };
+    b.textContent='Generate new code';msg('Join code generated. Share it with the new member.');
+   }catch(err){msg(err.message||'Could not generate project code.',true);b.textContent='Generate code';}
+   finally{b.disabled=false;}
   });
  }
  function renderEnvs(){const list=$('environmentList');list.innerHTML=envs.length?'<table class="ws-table"><thead><tr><th>Environment</th><th>OS / Arch</th><th>Execution</th><th>Runtime</th></tr></thead><tbody>'+envs.map(e=>'<tr><td><b>'+esc(e.name)+'</b></td><td>'+esc(e.operating_system)+' / '+esc(e.architecture)+'</td><td>'+esc(e.execution_mode)+'</td><td>'+esc(e.runtime||'—')+'</td></tr>').join('')+'</tbody></table>':'<div class="ws-empty">No environment profiles yet. Add a manifest to define the target context.</div>'}
