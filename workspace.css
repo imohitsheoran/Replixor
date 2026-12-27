@@ -42,3 +42,38 @@
 .ws-status{font-size:.82rem;color:var(--forest2);min-height:22px;margin-top:9px}
 @media(max-width:900px){.ws-shell{grid-template-columns:1fr}.ws-side{position:static}.ws-side .ws-nav{grid-template-columns:repeat(3,1fr)}.ws-stats{grid-template-columns:repeat(2,1fr)}.ws-agents{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.ws-side .ws-nav{grid-template-columns:repeat(2,1fr)}.ws-visual{grid-template-columns:1fr}.ws-form{grid-template-columns:1fr}.ws-form .wide{grid-column:auto}.ws-table{font-size:.76rem}.ws-table th,.ws-table td{padding:8px 5px}}
+
+
+/* Responsive workspace refinements */
+#authApp{width:100%;overflow-x:hidden}
+#workspaceView{width:100%;max-width:100%;padding:0 16px}
+#workspaceView .ws-shell{width:100%;max-width:1200px;margin:20px auto 42px;grid-template-columns:230px minmax(0,1fr)}
+#workspaceView .ws-main{min-width:0}
+#workspaceView .ws-panel{min-width:0;overflow-x:auto}
+#workspaceView .ws-table{min-width:520px}
+#workspaceView .ws-topline h1{overflow-wrap:anywhere}
+@media(max-width:1100px){
+ #workspaceView .ws-shell{grid-template-columns:1fr;gap:14px}
+ #workspaceView .ws-side{position:static;padding:16px}
+ #workspaceView .ws-side .ws-brand{margin-bottom:12px}
+ #workspaceView .ws-side .ws-nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
+ #workspaceView .ws-nav button{flex:0 0 auto;white-space:nowrap}
+ #workspaceView .ws-side .ws-note{margin:10px 0 0}
+ #workspaceView .ws-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #workspaceView .ws-agents{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ #workspaceView{padding:0 12px}
+ #workspaceView .ws-shell{margin-top:12px}
+ #workspaceView .ws-side{border-radius:15px;padding:13px}
+ #workspaceView .ws-side .ws-nav{margin:0 -2px}
+ #workspaceView .ws-nav button{font-size:13px;padding:9px 11px}
+ #workspaceView .ws-topline{align-items:flex-start}
+ #workspaceView .ws-topline h1{font-size:clamp(1.5rem,7vw,2rem);line-height:1.1}
+ #workspaceView .ws-stats{gap:8px}
+ #workspaceView .ws-stat,#workspaceView .ws-panel{padding:13px;border-radius:13px}
+ #workspaceView .ws-flow{justify-content:flex-start}
+ #workspaceView .ws-agents{grid-template-columns:1fr}
+ #workspaceView .ws-form{grid-template-columns:1fr}
+ #workspaceView .ws-form .wide{grid-column:auto}
+}
