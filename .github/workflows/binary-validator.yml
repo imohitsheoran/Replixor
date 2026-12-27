@@ -1,0 +1,22 @@
+name: Binary validator
+on:
+  push:
+    paths:
+      - "binary-validator/**"
+      - ".github/workflows/binary-validator.yml"
+  pull_request:
+    paths:
+      - "binary-validator/**"
+      - ".github/workflows/binary-validator.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Compile with strict warnings
+        run: cc -std=c99 -O2 -Wall -Wextra -Werror binary-validator/binary_validator.c -o replixor-binary-validator
+      - name: Run regression fixtures
+        run: python binary-validator/test_validator.py
