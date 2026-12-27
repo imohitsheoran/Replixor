@@ -81,7 +81,7 @@
  function init(u){
   user=u;
   document.querySelectorAll('.ws-nav button').forEach(b=>b.onclick=()=>setSection(b.dataset.section));
-  if(user.is_anonymous&&window.replixorJoinedProjectId){
+  if(window.replixorJoinedProjectId){
    (async()=>{
     try{
      const projectId=window.replixorJoinedProjectId;
