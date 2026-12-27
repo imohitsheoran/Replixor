@@ -20,7 +20,8 @@ def macho():
 def coff():
     b=bytearray(60); struct.pack_into("<HHIIIHH",b,0,0x8664,1,0,0,0,0,0); return bytes(b)
 def minidump():
-    b=bytearray(32); b[:4]=b"MDMP"; struct.pack_into("<IIII",b,4,0xA793,0,32,0); return bytes(b)
+    b=bytearray(48); b[:4]=b"MDMP"; struct.pack_into("<IIII",b,4,0xA793,1,32,0)
+    struct.pack_into("<III",b,32,3,4,44); b[44:48]=b"TEST"; return bytes(b)
 def wasm(): return b"\0asm"+struct.pack("<I",1)
 def main():
     valid=[("ELF64",elf()),("PE64",pe()),("MachO64",macho()),("COFF",coff()),("Minidump",minidump()),("WASM",wasm())]
