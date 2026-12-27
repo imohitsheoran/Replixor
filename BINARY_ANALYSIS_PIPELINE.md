@@ -43,7 +43,8 @@ For stripped binaries, `function` may be the address string. A function with a b
 - [x] Job row created after successful private upload; failed row insert triggers storage cleanup.
 - [x] Expected signal and optional crash input stored with job.
 - [x] Per-function facts registry table and private facts bucket created.
-- [ ] Backend ELF64/x86-64 validator and decoder worker.
+- [x] C intake validator prototype for ELF, PE, COFF, Mach-O thin/FAT, WASM and Windows minidump (bounded structural checks only).
+- [ ] Backend validator execution and persisted validation report.
 - [ ] Function/symbol/section extraction.
 - [ ] x86-64 instruction decoder.
 - [ ] Per-function JSON facts writer and unreadable-range handling.
@@ -52,6 +53,7 @@ For stripped binaries, `function` may be the address string. A function with a b
 - [x] REPLIXOR Credits account, immutable ledger, per-job reservation, idempotent settlement, and service-role grant RPCs.
 - [ ] Credit pricing/rates and user-facing purchase/top-up flow (deferred until benchmark data exists).
 - [ ] Worker deployment and end-to-end acceptance tests.
+- [ ] Automated regression fixtures and sanitizer run for every supported format.
 - [ ] Acceptance tests with known ELF64, stripped ELF64, PE, ELF32, malformed/packed bytes and duplicate upload.
 
 ## Important operational note
@@ -60,10 +62,10 @@ The current upload endpoint creates a queued job. It does not yet process that j
 ## Universal format validation expansion
 
 The original ELF64/x86-64 decoder scope is now a downstream capability, not the universal intake restriction. Intake identifies format first and routes to a format-specific validator:
-- ELF (including ET_CORE), PE/COFF, Mach-O thin/FAT, WebAssembly, Windows minidump.
+- ELF (including ET_CORE), PE/COFF (including standalone COFF objects), Mach-O thin/FAT, WebAssembly, Windows minidump.
 - Browser upload precheck recognizes known signatures only; the backend must perform authoritative structural validation.
 - Unknown signatures are rejected. A recognized signature is not proof of structural validity or safety.
-- The first C99 prototype is in `binary-validator/binary_validator.c`; it currently performs bounded header checks only. It is not production-complete.
+- The C99 validator is in `binary-validator/binary_validator.c`; it performs bounded structural checks on major headers/tables, COFF section metadata, minidump stream directories and FAT slice tables. It is still not a complete semantic validator or a safety verdict.
 - Job rows now have detected format/kind/architecture/bitness/endianness, validation status, and a JSON validation report.
 
 Format-specific instruction decoding remains separate: ELF x86-64, PE x86/x64/ARM64, Mach-O supported CPU families, and WASM need their own decoder/metadata adapters. Core dumps and minidumps are crash artifacts, not executable modules; their memory/module readers must be separate from executable instruction decoding.
