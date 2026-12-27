@@ -3,8 +3,8 @@
 import hashlib, json, os, re, subprocess, tempfile, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
-URL=os.environ["SUPABASE_URL"].rstrip("/")
-KEY=os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+URL=os.getenv("SUPABASE_URL","").rstrip("/")
+KEY=os.getenv("SUPABASE_SERVICE_ROLE_KEY","")
 POLL=float(os.getenv("POLL_SECONDS","5"))
 MAX=int(os.getenv("MAX_BINARY_BYTES",str(200*1024*1024)))
 HEAD={"apikey":KEY,"Authorization":"Bearer "+KEY}
@@ -69,7 +69,7 @@ def decode_function(binary, start, end, name):
 
 def process(job):
     jid=job["id"]
-    patch_job(jid,{"status":"decoding","updated_at":"now()"})
+    patch_job(jid,{"status":"decoding"})
     with tempfile.TemporaryDirectory(prefix="replixor-") as td:
         binary=os.path.join(td,"input.bin"); sha=download(job["storage_path"],binary)
         ident=subprocess.run(["objdump","-f",binary],capture_output=True,text=True,timeout=30)
@@ -105,7 +105,7 @@ def main():
     print("REPLIXOR ELF64 worker started",flush=True)
     while True:
         try:
-            jobs=request("/rest/v1/binary_analysis_jobs?select=id,project_id,storage_path,file_size_bytes,status&status=eq.validating&detected_format=eq.ELF&detected_architecture=eq.x86_64&detected_bitness=eq.64&detected_endianness=eq.little&order=created_at.asc&limit=1")
+            jobs=request("/rest/v1/rpc/claim_replixor_elf_job","POST",{})
             if jobs:
                 try: process(jobs[0])
                 except Exception as e:
