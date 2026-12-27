@@ -29,7 +29,7 @@ static int check(V v){
  if(!memcmp(v.p,"MDMP",4)){
   if(!has(v,0,32)){out("Windows_Minidump","crash_dump","unknown","unknown","little","rejected","truncated_minidump_header");return 2;}
   uint32_t count=u32(v.p+8,1),rva=u32(v.p+12,1);
-  if(count>65536 || !has(v,(size_t)rva,(size_t)count*12)){out("Windows_Minidump","crash_dump","unknown","unknown","little","rejected","invalid_stream_directory_bounds");return 2;}
+  if(!count || count>65536 || !has(v,(size_t)rva,(size_t)count*12)){out("Windows_Minidump","crash_dump","unknown","unknown","little","rejected","invalid_stream_directory_bounds");return 2;}
   for(uint32_t i=0;i<count;i++){size_t q=(size_t)rva+(size_t)i*12;uint32_t n=u32(v.p+q+4,1),o=u32(v.p+q+8,1);if(!has(v,o,n)){out("Windows_Minidump","crash_dump","unknown","unknown","little","rejected","stream_out_of_bounds");return 2;}}
   out("Windows_Minidump","crash_dump","unknown","unknown","little","valid_header","stream_directory_bounds_valid");return 0;
  }
