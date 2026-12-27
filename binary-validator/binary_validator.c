@@ -30,6 +30,17 @@ static int check(V v){
  uint32_t x=u32(v.p,0);
  if(x==0xfeedface||x==0xfeedfacf||x==0xcefaedfe||x==0xcffaedfe){int le=x==0xcefaedfe||x==0xcffaedfe,b=x==0xfeedfacf||x==0xcffaedfe;size_t h=b?32:28;if(!has(v,0,h)){out("Mach-O","thin","unknown",b?"64":"32",le?"little":"big","rejected","truncated_header");return 2;}uint32_t c=u32(v.p+4,le);out("Mach-O","thin",c==7?"x86":c==0x01000007?"x86_64":c==12?"ARM":c==0x0100000c?"ARM64":"unknown",b?"64":"32",le?"little":"big","valid_header","header_only");return 0;}
  if(x==0xcafebabe||x==0xbebafeca||x==0xcafebabf||x==0xbfbafeca){int le=x==0xbebafeca||x==0xbfbafeca,b=x==0xcafebabf||x==0xbfbafeca;if(!has(v,0,8)){out("Mach-O_FAT","universal","multiple","multiple",le?"little":"big","rejected","truncated_fat_header");return 2;}uint32_t n=u32(v.p+4,le);size_t es=b?32:20;if(!n||n>4096||(size_t)n>(v.n-8)/es){out("Mach-O_FAT","universal","multiple","multiple",le?"little":"big","rejected","invalid_arch_table");return 2;}out("Mach-O_FAT","universal","multiple","multiple",le?"little":"big","valid_header","arch_table_bounds_valid");return 0;}
+ /* Standalone COFF object: IMAGE_FILE_HEADER followed by section headers. */
+ if(v.n>=20){
+  unsigned m=u16(v.p,1),ns=u16(v.p+2,1),symptr=u32(v.p+8,1),nsyms=u32(v.p+12,1),opt=u16(v.p+16,1);
+  if((m==0x14c||m==0x8664||m==0x1c0||m==0x1c4||m==0xaa64) && ns>0 && ns<=4096){
+   size_t sh=20u+(size_t)opt, bytes=(size_t)ns*40u;
+   if(!has(v,20,opt)||!has(v,sh,bytes)){out("COFF","object",pm(m),"unknown","little","rejected","truncated_section_table");return 2;}
+   for(unsigned i=0;i<ns;i++){size_t q=sh+(size_t)i*40;uint32_t raw=u32(v.p+q+16,1),ptr=u32(v.p+q+20,1),rel=u32(v.p+q+24,1),nr=u16(v.p+q+32,1),line=u32(v.p+q+28,1),nl=u16(v.p+q+34,1);if(raw&&!has(v,ptr,raw)){out("COFF","object",pm(m),"unknown","little","rejected","section_raw_data_out_of_bounds");return 2;}if(nr&&!has(v,rel,(size_t)nr*10)){out("COFF","object",pm(m),"unknown","little","rejected","relocation_table_out_of_bounds");return 2;}if(nl&&!has(v,line,(size_t)nl*6)){out("COFF","object",pm(m),"unknown","little","rejected","line_number_table_out_of_bounds");return 2;}}
+   if(nsyms){size_t end=(size_t)symptr+(size_t)nsyms*18;if(end<(size_t)symptr||!has(v,symptr,(size_t)nsyms*18)||!has(v,end,4)){out("COFF","object",pm(m),"unknown","little","rejected","symbol_table_out_of_bounds");return 2;}uint32_t sl=u32(v.p+end,1);if(sl<4||!has(v,end,sl)){out("COFF","object",pm(m),"unknown","little","rejected","string_table_out_of_bounds");return 2;}}
+   out("COFF","object",pm(m),"unknown","little","valid_header","section_and_symbol_bounds_valid");return 0;
+  }
+ }
  out("unknown","unknown","unknown","unknown","unknown","rejected","unrecognized_magic");return 2;
 }
 int main(int c,char**a){if(c!=2){fprintf(stderr,"usage: replixor-binary-validator FILE\n");return 64;}FILE*f=fopen(a[1],"rb");if(!f){perror("open");return 66;}if(fseek(f,0,SEEK_END)){fclose(f);return 74;}long z=ftell(f);if(z<0||fseek(f,0,SEEK_SET)){fclose(f);return 74;}size_t n=(size_t)z;unsigned char*p=malloc(n?n:1);if(!p){fclose(f);return 71;}if(n&&fread(p,1,n,f)!=n){free(p);fclose(f);return 74;}fclose(f);int r=check((V){p,n});free(p);return r;}
