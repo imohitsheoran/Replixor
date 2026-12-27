@@ -20,7 +20,7 @@
   $('statProjects').textContent=projects.length;$('statEnvs').textContent=envs.length;
   renderProjects();renderEnvs();fillProjectSelect();
   const [runs,claims,evidence]=await Promise.all([rows('investigation_runs'),rows('investigation_claims'),rows('investigation_evidence')]);
-  $('statRuns').textContent=runs.length;$('statEvidence').textContent=evidence.length;
+  $('statRuns').textContent=runs.length;$('statEvidence').textContent=evidence.length;\n  $('verdictClaim').innerHTML='<option value="">Select claim</option>'+claims.map(c=>'<option value="'+c.id+'">'+esc(c.claim_text.slice(0,100))+'</option>').join('');
   $('recentRuns').innerHTML=runs.slice(0,5).map(r=>'<tr><td>'+esc(r.run_name)+'</td><td>'+esc(r.run_status)+'</td><td>'+new Date(r.created_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="3">No run records yet.</td></tr>';
   $('claimList').innerHTML=claims.map(c=>'<tr><td>'+esc(c.claim_text)+'</td><td>'+esc(c.evidence_level)+'</td><td>'+esc(c.status)+'</td></tr>').join('')||'<tr><td colspan="3">No claims recorded.</td></tr>';
   $('evidenceList').innerHTML=evidence.map(e=>'<tr><td>'+esc(e.evidence_type)+'</td><td>'+esc(e.description)+'</td><td>'+esc(e.source_ref||'—')+'</td></tr>').join('')||'<tr><td colspan="3">No evidence recorded.</td></tr>';
